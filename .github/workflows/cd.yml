@@ -1,0 +1,125 @@
+name: CD
+
+# Build once on main, then promote the SAME image digest: dev -> staging -> prod.
+# "Deploy" = publishing an environment tag in GHCR. Replace the marked steps
+# with a real deployment (ECS, EKS, ...) when a target exists.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Build & push image
+    needs: ci
+    if: needs.ci.outputs.has_docker == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        run: |
+          IMAGE="${REGISTRY}/${IMAGE_NAME,,}"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:sha-${{ github.sha }}
+            ${{ steps.meta.outputs.image }}:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+      - name: Scan image (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  deploy-dev:
+    name: Promote to dev
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag digest as dev
+        run: docker buildx imagetools create -t "${{ needs.publish.outputs.image }}:dev" "${{ needs.publish.outputs.image }}@${{ needs.publish.outputs.digest }}"
+      # TODO: real deploy to dev (e.g. aws ecs update-service) + smoke test
+
+  deploy-staging:
+    name: Promote to staging
+    needs: [publish, deploy-dev]
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag digest as staging
+        run: docker buildx imagetools create -t "${{ needs.publish.outputs.image }}:staging" "${{ needs.publish.outputs.image }}@${{ needs.publish.outputs.digest }}"
+      # TODO: real deploy to staging + integration/e2e tests
+
+  deploy-prod:
+    name: Promote to prod (manual approval)
+    needs: [publish, deploy-staging]
+    runs-on: ubuntu-latest
+    # Configure required reviewers on the "prod" environment in repo settings.
+    environment: prod
+    permissions:
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag digest as prod
+        run: docker buildx imagetools create -t "${{ needs.publish.outputs.image }}:prod" "${{ needs.publish.outputs.image }}@${{ needs.publish.outputs.digest }}"
+      # TODO: real deploy to prod; rollback = re-tag a previous sha-* digest as prod

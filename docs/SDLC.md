@@ -57,3 +57,7 @@ The deploy steps are placeholders (`TODO` in `cd.yml`) until a real target (e.g.
 All third-party actions are pinned to full commit SHAs with the version in a trailing comment. Dependabot
 (`github-actions` ecosystem) opens weekly PRs that bump the SHA and the comment together.
 Additional workflows: `rollback.yml` (manual re-tag of an environment), `stale.yml`, `labeler.yml` (+ `.github/labeler.yml`).
+
+## Optional: dependency review
+`security.yml` runs the dependency-review job only when the repo variable `ENABLE_DEPENDENCY_REVIEW` is `true`.
+Enable Dependency graph and GitHub Advanced Security (needed on private repos) first, then set the variable.

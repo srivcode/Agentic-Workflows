@@ -1,0 +1,20 @@
+name: Feature / requirement
+description: Propose a feature with acceptance criteria
+labels: [feature]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: "Problem / goal", description: "Who needs this and why?" }
+    validations: { required: true }
+  - type: textarea
+    id: solution
+    attributes: { label: Proposed solution }
+  - type: textarea
+    id: ac
+    attributes:
+      label: Acceptance criteria
+      placeholder: "- [ ] Given ... when ... then ..."
+    validations: { required: true }
+  - type: dropdown
+    id: priority
+    attributes: { label: Priority, options: [p0 - urgent, p1 - high, p2 - normal, p3 - low] }

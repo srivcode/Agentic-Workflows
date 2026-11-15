@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    outputs:
+      has_docker:
+        description: "Whether a Dockerfile exists"
+        value: ${{ jobs.detect.outputs.has_docker }}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: "21"
+
+jobs:
+  detect:
+    name: Detect project files
+    runs-on: ubuntu-latest
+    outputs:
+      has_maven: ${{ steps.d.outputs.has_maven }}
+      has_docker: ${{ steps.d.outputs.has_docker }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: |
+          [ -f pom.xml ] && echo "has_maven=true" >> "$GITHUB_OUTPUT" || echo "has_maven=false" >> "$GITHUB_OUTPUT"
+          [ -f Dockerfile ] && echo "has_docker=true" >> "$GITHUB_OUTPUT" || echo "has_docker=false" >> "$GITHUB_OUTPUT"
+
+  build-test:
+    name: Build & test (Maven)
+    needs: detect
+    if: needs.detect.outputs.has_maven == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Verify (compile, unit + integration tests, JaCoCo)
+        run: mvn -B -ntp verify
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            **/target/surefire-reports/
+            **/target/failsafe-reports/
+            **/target/site/jacoco/
+          if-no-files-found: ignore
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: "**/target/*.jar"
+          if-no-files-found: ignore
+
+  docker-build:
+    name: Docker build (no push)
+    needs: [detect, build-test]
+    if: needs.detect.outputs.has_docker == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: app:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  no-project-notice:
+    name: No pom.xml yet
+    needs: detect
+    if: needs.detect.outputs.has_maven == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::notice::No pom.xml found, build steps skipped. Add a Maven project to activate CI."
+
+  ci-gate:
+    name: CI gate (required check)
+    if: always()
+    needs: [detect, build-test, docker-build, no-project-notice]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any required job failed
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "A required job failed"; exit 1
+          fi

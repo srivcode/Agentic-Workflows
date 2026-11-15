@@ -18,6 +18,8 @@ permissions:
 jobs:
   codeql:
     name: CodeQL (Java)
+    # Code scanning needs GitHub Advanced Security on private repos. Set repo variable ENABLE_CODE_SCANNING=true to enable.
+    if: vars.ENABLE_CODE_SCANNING == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -82,7 +84,17 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      - name: Scan (results in the job log)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: "0"
+      - name: Scan to SARIF (code scanning only)
+        if: vars.ENABLE_CODE_SCANNING == 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           severity: HIGH,CRITICAL
@@ -90,8 +102,9 @@ jobs:
           format: sarif
           output: trivy-fs.sarif
           exit-code: "0"
-      - uses: github/codeql-action/upload-sarif@9418214df1f2c4b8128c770156c409013b07d6b9 # v3
-        if: always()
+      - name: Upload SARIF
+        if: vars.ENABLE_CODE_SCANNING == 'true'
+        uses: github/codeql-action/upload-sarif@9418214df1f2c4b8128c770156c409013b07d6b9 # v3
         with:
           sarif_file: trivy-fs.sarif
           category: trivy-fs

@@ -58,6 +58,8 @@ All third-party actions are pinned to full commit SHAs with the version in a tra
 (`github-actions` ecosystem) opens weekly PRs that bump the SHA and the comment together.
 Additional workflows: `rollback.yml` (manual re-tag of an environment), `stale.yml`, `labeler.yml` (+ `.github/labeler.yml`).
 
-## Optional: dependency review
-`security.yml` runs the dependency-review job only when the repo variable `ENABLE_DEPENDENCY_REVIEW` is `true`.
-Enable Dependency graph and GitHub Advanced Security (needed on private repos) first, then set the variable.
+## Optional: GitHub Advanced Security features
+This repo is private, so these jobs are off until the matching repo variable is set to `true` (Settings > Secrets and variables > Actions > Variables):
+- `ENABLE_DEPENDENCY_REVIEW`: dependency-review on PRs (needs Dependency graph + Advanced Security).
+- `ENABLE_CODE_SCANNING`: CodeQL and Trivy SARIF upload to the Security tab (needs Advanced Security).
+Without them, Trivy still runs and prints findings in the job log, and gitleaks runs regardless.

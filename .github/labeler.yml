@@ -1,0 +1,12 @@
+ci:
+  - changed-files:
+      - any-glob-to-any-file: [".github/**"]
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "**/*.md"]
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ["pom.xml", "**/pom.xml", "Dockerfile"]
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ["src/test/**"]

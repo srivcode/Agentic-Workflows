@@ -52,3 +52,8 @@ The deploy steps are placeholders (`TODO` in `cd.yml`) until a real target (e.g.
 ## Prerequisites in the codebase
 - `pom.xml` with JUnit and JaCoCo (CI skips build jobs until it exists).
 - `Dockerfile` at the root (image jobs skip until it exists).
+
+## Action pinning
+All third-party actions are pinned to full commit SHAs with the version in a trailing comment. Dependabot
+(`github-actions` ecosystem) opens weekly PRs that bump the SHA and the comment together.
+Additional workflows: `rollback.yml` (manual re-tag of an environment), `stale.yml`, `labeler.yml` (+ `.github/labeler.yml`).

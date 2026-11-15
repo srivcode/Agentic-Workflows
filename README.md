@@ -12,3 +12,6 @@ See [docs/SDLC.md](docs/SDLC.md) for the lifecycle, branching model, environment
 | `claude.yml` | PR, issues, `@claude` | AI review, triage, assistant |
 | `cd.yml` | push to `main` | Build image once, promote dev -> staging -> prod |
 | `release.yml` | tag `v*.*.*` | GitHub release and versioned image tag |
+| `rollback.yml` | manual | Re-point an environment at a previous image |
+| `stale.yml` | daily | Close inactive issues and PRs |
+| `labeler.yml` | PR | Auto-label PRs by changed paths |

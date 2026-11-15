@@ -1,0 +1,25 @@
+name: Stale
+
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@5bef64f19d7facfb25b37b414482c7164d639639 # v9
+        with:
+          days-before-stale: 30
+          days-before-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: "p0 - urgent,security,pinned"
+          exempt-pr-labels: "security,pinned"
+          stale-issue-message: "No activity for 30 days. Closing in 14 days unless there is an update."
+          stale-pr-message: "No activity for 30 days. Closing in 14 days unless there is an update."

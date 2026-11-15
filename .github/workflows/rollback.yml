@@ -1,0 +1,42 @@
+name: Rollback
+
+# Manually point an environment tag at a previous image (sha-<commit> or version).
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to roll back
+        type: choice
+        options: [dev, staging, prod]
+        required: true
+      image_tag:
+        description: "Existing tag to restore, e.g. sha-abc123 or 1.2.0"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  rollback:
+    name: Roll back ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Re-tag
+        env:
+          ENV_NAME: ${{ inputs.environment }}
+          TAG: ${{ inputs.image_tag }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker buildx imagetools inspect "${IMAGE}:${TAG}" >/dev/null
+          docker buildx imagetools create -t "${IMAGE}:${ENV_NAME}" "${IMAGE}:${TAG}"
+          echo "Rolled ${ENV_NAME} back to ${TAG}" >> "$GITHUB_STEP_SUMMARY"
+      # TODO: trigger the real redeploy for this environment

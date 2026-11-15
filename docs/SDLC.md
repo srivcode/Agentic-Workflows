@@ -52,3 +52,14 @@ The deploy steps are placeholders (`TODO` in `cd.yml`) until a real target (e.g.
 ## Prerequisites in the codebase
 - `pom.xml` with JUnit and JaCoCo (CI skips build jobs until it exists).
 - `Dockerfile` at the root (image jobs skip until it exists).
+
+## Action pinning
+All third-party actions are pinned to full commit SHAs with the version in a trailing comment. Dependabot
+(`github-actions` ecosystem) opens weekly PRs that bump the SHA and the comment together.
+Additional workflows: `rollback.yml` (manual re-tag of an environment), `stale.yml`, `labeler.yml` (+ `.github/labeler.yml`).
+
+## Optional: GitHub Advanced Security features
+This repo is private, so these jobs are off until the matching repo variable is set to `true` (Settings > Secrets and variables > Actions > Variables):
+- `ENABLE_DEPENDENCY_REVIEW`: dependency-review on PRs (needs Dependency graph + Advanced Security).
+- `ENABLE_CODE_SCANNING`: CodeQL and Trivy SARIF upload to the Security tab (needs Advanced Security).
+Without them, Trivy still runs and prints findings in the job log, and gitleaks runs regardless.

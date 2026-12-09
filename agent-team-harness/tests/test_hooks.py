@@ -96,7 +96,8 @@ def test_bash(harness, cmd, ok):
 
 # guard_secrets -------------------------------------------------------------
 def test_secret_blocked(harness):
-    ev = {"tool_name": "Write", "tool_input": {"file_path": "x", "content": 'aws = "AKIAABCDEFGHIJKLMNOP"'}}
+    fake_key = "AKIA" + "Q" * 16  # built at runtime so secret scanners don't flag the test itself
+    ev = {"tool_name": "Write", "tool_input": {"file_path": "x", "content": f'aws = "{fake_key}"'}}
     assert denied(run(harness, "guard_secrets.py", ev)[1])
 
 

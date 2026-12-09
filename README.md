@@ -1,6 +1,140 @@
 # Agentic-Workflows
 
-CI/CD pipeline and SDLC workflow for Java 21 / Spring Boot (Maven) services, built on GitHub Actions with Claude in the review and triage loop.
+Two things that work together to ship Java 21 / Spring Boot services with AI in the loop:
+
+1. **[Agent team harness](agent-team-harness/)**: a seven-role Scrum team for Claude Code that plans, designs, builds and tests software **on its own inside a sandbox folder** on your machine. It keeps a second-brain vault, improves itself after every sprint (you approve each change), and interviews every new user to learn their style.
+2. **SDLC and CI/CD pipeline**: GitHub Actions workflows for build, security, release and environment promotion, with Claude in review and triage. The team's pull requests land here.
+
+```mermaid
+flowchart LR
+  You((You)) -->|goal| Team[Agent team<br/>local sandbox]
+  Team -->|branch + PR, after you approve the push| GH[GitHub PR]
+  GH --> CI[CI + security + Claude review]
+  CI -->|merge| CD[CD: dev -> staging -> prod]
+```
+
+---
+
+## Install the agent team
+
+**Requirements:** macOS, Linux, or Windows with WSL2 · [Claude Code](https://code.claude.com/docs) · Python 3.10+ · git.
+On Linux/WSL2 also `bubblewrap` and `socat` (`sudo apt install bubblewrap socat`) so the OS sandbox can run.
+
+```bash
+git clone https://github.com/srivcode/Agentic-Workflows.git
+cd Agentic-Workflows/agent-team-harness
+./scripts/install.sh ~/agent-teams/my-team   # copies the harness into its own sandbox folder
+cd ~/agent-teams/my-team
+python3 scripts/doctor.py                     # checks Claude Code, Python, git and the sandbox
+claude                                        # accept the folder trust prompt
+```
+
+On first start the **onboarding interview** runs (about 10 minutes, once): who you are, your stack (backend and frontend), code style, process, how much autonomy the team gets, and how it should talk to you. Your answers go to `vault/profile/user-style.md`, which is never committed, so everyone who installs the harness gets their own.
+
+### Use it
+1. Bring code in from a normal terminal (`git clone <repo> ~/agent-teams/my-team/workspace/<name>`), or let the team start a new project.
+2. Tell the Scrum Master your goal. It writes a backlog and proposes a sprint goal; you approve it.
+3. The team runs the sprint on its own and only stops to ask before a push or merge, a new dependency, a harness change, or anything irreversible.
+4. At the end you get a demo with evidence (test results, branches) and a retro.
+5. Review what the retro proposed:
+   ```bash
+   python3 scripts/apply_proposal.py --list
+   python3 scripts/apply_proposal.py 001            # shows the diff, asks y/n, commits
+   python3 scripts/apply_proposal.py --lessons sprint-1
+   ```
+
+---
+
+## Harness architecture
+
+Full design: [agent-team-harness/docs/ARCHITECTURE.md](agent-team-harness/docs/ARCHITECTURE.md).
+
+### The team
+
+```mermaid
+flowchart LR
+  H((Human)) <-->|goal, gates, demo| SM[PO / Scrum Master<br/>main session]
+  SM -->|story| FA[Functional Analyst]
+  FA -->|spec + acceptance criteria| AR[Architect]
+  AR -->|ADR + API contract| UX[UI/UX Designer]
+  AR -->|backend design| BE[Backend Developer]
+  UX -->|flows, screens, states, a11y| FE[Frontend Developer]
+  BE --> QA[Tester]
+  FE --> QA
+  QA -->|defects, max 3 rounds| BE
+  QA -->|UI defects| FE
+  QA -->|test report| SM
+```
+
+| Role | Agent file | Does | Writes only to |
+|---|---|---|---|
+| PO / Scrum Master | `scrum-master` | Backlog, sprint, delegation, demo, retro. Only role that talks to you. | `vault/` |
+| Functional Analyst | `functional-analyst` | Spec with Given/When/Then acceptance criteria, edge cases, open questions | `vault/specs/` |
+| Architect | `architect` | Structure, data, API contract, ADRs | `vault/decisions/` |
+| UI/UX Designer | `ui-ux-designer` | User flows, wireframes, component states, microcopy, design tokens, WCAG 2.2 AA criteria | `vault/design/` |
+| Backend Developer | `developer` | Server-side code and unit tests on a story branch | `workspace/` |
+| Frontend Developer | `frontend-developer` | Components, pages, styles, API calls, component tests | frontend folders in `workspace/` |
+| Tester | `tester` | Verifies every criterion, end-to-end and accessibility tests, files defects | test folders in `workspace/` |
+
+The Architect's API contract lets the backend and frontend developers work in parallel. Steps are skipped when a story doesn't need them (no Architect for small changes, no Designer without a UI). Work passes between roles through story files in `vault/board/items/`, and a hook won't let a role stop without a handoff (story, status, next, evidence).
+
+### Sandbox: four walls
+
+| Wall | How | Stops |
+|---|---|---|
+| OS sandbox | Claude Code sandbox, fail-closed, no unsandboxed retry; network limited to package registries | Shell commands reading your home folder, writing outside the team folder, calling arbitrary hosts |
+| Permissions | Block reads/writes outside the working folder, deny `.claude/`, `CLAUDE.md`, `.env`, keys, `sudo`, `curl`, force-push; bypass mode disabled | File tools leaving the folder; switching the guards off |
+| Hooks | `guard_paths`, `guard_bash`, `guard_secrets` | A role writing outside its lane, `../` and symlink escapes, secrets written to disk |
+| Process | WIP limit 2, max 3 dev/test rounds, turn limits, human gates | Runaway loops and scope creep |
+
+### Hooks
+
+| Event | Hook | Purpose |
+|---|---|---|
+| SessionStart | `session_start.py` | Starts the interview on first run; status brief |
+| UserPromptSubmit | `onboarding_gate.py` | Keeps onboarding first |
+| PreToolUse | `guard_paths.py`, `guard_bash.py`, `guard_secrets.py` | Guardrails |
+| PostToolUse / Failure | `log_activity.py`, `capture_failure.py` | Logs and learning inbox |
+| SubagentStop | `handoff_gate.py` | No handoff, no stop |
+| Stop | `session_wrap.py` | A finished sprint must have a retro |
+
+### Vault (second brain)
+
+Obsidian-compatible Markdown: `board/`, `specs/`, `decisions/`, `design/`, `knowledge/`, `learnings/`, `proposals/`, `retros/`, `metrics/`, `profile/`. `CLAUDE.md` imports your profile and the approved lessons, so every role starts each session with them.
+
+### Self-improvement loop
+
+```mermaid
+flowchart LR
+  A[Capture<br/>hooks log failures, defects, surprises] --> B[Retro<br/>reads the sprint's evidence]
+  B --> C[At most 3 lessons + 3 proposals]
+  C --> D{You<br/>apply_proposal.py}
+  D -->|accept| E[git commit to lessons or .claude/]
+  D -->|reject| B
+  E --> F[Measure in next retro's metrics]
+  F --> B
+```
+
+Agents can propose changes to their own prompts, skills, hooks and rules but cannot apply them. Every applied change is a commit, so `git revert` undoes it.
+
+### Folder layout
+
+```
+agent-team-harness/
+  .claude/settings.json   sandbox, permissions, hooks; main agent = scrum-master
+  .claude/agents/         7 role definitions
+  .claude/skills/         onboarding-interview, sprint, retro, propose-improvement, vault-note
+  .claude/hooks/          9 Python hooks (standard library only)
+  CLAUDE.md               team charter, lanes, human gates, definition of done
+  workspace/              the sandbox: all code lives here
+  vault/                  second brain
+  scripts/                install.sh, doctor.py, apply_proposal.py
+  tests/                  hook tests: python3 -m pytest tests -q
+```
+
+---
+
+## SDLC and CI/CD pipeline
 
 See [docs/SDLC.md](docs/SDLC.md) for the lifecycle, branching model, environment promotion and one-time repo setup.
 
@@ -9,9 +143,10 @@ See [docs/SDLC.md](docs/SDLC.md) for the lifecycle, branching model, environment
 | `ci.yml` | PR, called by CD | Build, test, coverage, Docker build |
 | `security.yml` | PR, main, weekly | CodeQL, dependency review, gitleaks, Trivy |
 | `pr-title.yml` | PR | Conventional Commit title check |
-| `claude.yml` | PR, issues, `@claude` | AI review, triage, assistant |
+| `claude.yml` | PR, issues, `@claude` | AI review, triage, assistant (needs the `ANTHROPIC_API_KEY` secret) |
 | `cd.yml` | push to `main` | Build image once, promote dev -> staging -> prod |
 | `release.yml` | tag `v*.*.*` | GitHub release and versioned image tag |
 | `rollback.yml` | manual | Re-point an environment at a previous image |
 | `stale.yml` | daily | Close inactive issues and PRs |
 | `labeler.yml` | PR | Auto-label PRs by changed paths |
+| `harness.yml` | PR/push touching `agent-team-harness/` | Hook tests and install smoke test |

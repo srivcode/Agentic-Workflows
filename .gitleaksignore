@@ -1,0 +1,2 @@
+# Fake AWS key used by the harness secret-guard test in its first commit (since replaced by a runtime-built value).
+8527f517160e28907610f429ca9a87b33c3b5f78:agent-team-harness/tests/test_hooks.py:aws-access-token:99

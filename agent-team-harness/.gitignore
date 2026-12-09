@@ -1,0 +1,9 @@
+# Personal: every person who installs the harness gets their own profile and history
+vault/profile/user-style.md
+vault/logs/
+.claude/settings.local.json
+# The team's projects have their own git repos
+workspace/*
+!workspace/README.md
+__pycache__/
+.pytest_cache/

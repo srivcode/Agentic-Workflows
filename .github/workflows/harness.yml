@@ -1,0 +1,35 @@
+name: Agent team harness
+
+on:
+  pull_request:
+    paths: ["agent-team-harness/**", ".github/workflows/harness.yml"]
+  push:
+    branches: [main]
+    paths: ["agent-team-harness/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  hooks:
+    name: Harness hook tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: agent-team-harness
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Validate settings.json
+        run: python3 -m json.tool .claude/settings.json > /dev/null
+      - name: Run hook tests
+        run: |
+          python3 -m pip install --quiet "pytest==9.1.1"
+          python3 -m pytest tests/ -q
+      - name: Install script smoke test
+        run: |
+          git config --global user.email "ci@example.com"
+          git config --global user.name "CI"
+          ./scripts/install.sh "$RUNNER_TEMP/team"
+          test -f "$RUNNER_TEMP/team/.claude/settings.json"
+          test ! -e "$RUNNER_TEMP/team/vault/profile/user-style.md"

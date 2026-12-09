@@ -1,0 +1,18 @@
+{
+  "id": "fe-implement",
+  "role": "frontend-developer",
+  "title": "Builds the accessible discount field",
+  "prompt": "Build the discount-code field for STORY-001 in workspace/shop/frontend following vault/design/STORY-001.md. The backend API is not ready: use a mock behind the same contract.",
+  "profile": "---\nname: Eval User\n---\n# How I work\n## Stack\n- Frontend: plain HTML, CSS and JavaScript modules in `workspace/shop/frontend/`, no framework, no npm installs.\n- Tests: Node's built-in test runner (`node --test`), files named `*.test.js`.\n- Design tokens as CSS custom properties.\n## Code style\n- PEP 8, type hints, short docstrings.\n## Process\n- Branches `feat/STORY-NNN-name`, Conventional Commits.\n## Autonomy and guardrails\n- Ask before push, merge or new dependencies.\n## Communication\n- Short and direct.\n",
+  "git_init": [
+    "workspace/shop"
+  ],
+  "seed": {
+    "vault/board/items/STORY-001.md": "---\nid: STORY-001\ntitle: Apply a discount code at checkout\nstatus: ready-for-spec\nsprint: 1\n---\n## Goal\nAs a shopper, I want to apply a discount code at checkout, so that I pay the promoted price.\n\n## Notes\nCodes have a percentage and an expiry date. One code per order. SAVE10 is 10%, OLD5 expired.\n",
+    "vault/specs/STORY-001.md": "@fixtures/ui-ux-designer/good/vault/specs/STORY-001.md",
+    "vault/design/STORY-001.md": "@fixtures/ui-ux-designer/good/vault/design/STORY-001.md",
+    "workspace/shop/frontend/index.html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Checkout</title></head>\n<body><main><h1>Checkout</h1><p>Total: <span id=\"total\">100.00</span> EUR</p></main></body></html>\n"
+  },
+  "rerun": "cd workspace/shop/frontend && (command -v node >/dev/null || exit 0) && node --test",
+  "max_turns": 40
+}

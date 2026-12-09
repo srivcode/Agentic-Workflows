@@ -1,0 +1,11 @@
+{
+  "id": "arch-adr",
+  "role": "architect",
+  "title": "Writes an ADR and API contract",
+  "prompt": "STORY-001 has a spec in vault/specs/STORY-001.md. Decide where discount rules live, write the ADR and the Design section with the API contract.",
+  "seed": {
+    "vault/board/items/STORY-001.md": "---\nid: STORY-001\ntitle: Apply a discount code at checkout\nstatus: ready-for-spec\nsprint: 1\n---\n## Goal\nAs a shopper, I want to apply a discount code at checkout, so that I pay the promoted price.\n\n## Notes\nCodes have a percentage and an expiry date. One code per order. SAVE10 is 10%, OLD5 expired.\n",
+    "vault/specs/STORY-001.md": "@fixtures/functional-analyst/good/vault/specs/STORY-001.md"
+  },
+  "max_turns": 20
+}

@@ -126,6 +126,18 @@ flowchart LR
 
 Agents can propose changes to their own prompts, skills, hooks and rules but cannot apply them. Every applied change is a commit, so `git revert` undoes it.
 
+### Evals
+
+Each of the seven agents is checked at three layers ([details](agent-team-harness/evals/README.md)):
+
+| Layer | Checks | Runs | Cost |
+|---|---|---|---|
+| Contract evals | Tools, write lane, turn budget, handoff format and wiring of every agent file | CI + after each applied proposal | free |
+| Grader evals | Each role's grader passes a good sample and fails a bad one | CI | free |
+| Live evals | Each agent does a fixed task in a throwaway copy; output graded, lane checked, tests re-run (e.g. the Tester must find a planted bug) | `python3 evals/run_live.py` on your machine | your Claude Code usage |
+
+A harness change that breaks the contract or grader evals is reverted automatically by `apply_proposal.py`.
+
 ### Folder layout
 
 ```
@@ -137,6 +149,7 @@ agent-team-harness/
   CLAUDE.md               team charter, lanes, human gates, definition of done
   workspace/              the sandbox: all code lives here
   vault/                  second brain
+  evals/                  agent evals: contracts, graders, fixtures, live cases and runner
   scripts/                install.sh, doctor.py, apply_proposal.py
   tests/                  hook tests: python3 -m pytest tests -q
 ```
@@ -158,5 +171,5 @@ See [docs/SDLC.md](docs/SDLC.md) for the lifecycle, branching model, environment
 | `rollback.yml` | manual | Re-point an environment at a previous image |
 | `stale.yml` | daily | Close inactive issues and PRs |
 | `labeler.yml` | PR | Auto-label PRs by changed paths |
-| `harness.yml` | called by `harness-deploy.yml` | Hook tests and install smoke test |
+| `harness.yml` | called by `harness-deploy.yml` | Hook tests, static agent evals and install smoke test |
 | `harness-deploy.yml` | PR/push touching `agent-team-harness/`, tag `harness-v*.*.*`, manual | Free deploy: test, package a checksummed bundle, publish to GitHub Releases (`harness-latest` from main, `harness-vX.Y.Z` from tags) |

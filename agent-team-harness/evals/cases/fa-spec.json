@@ -1,0 +1,10 @@
+{
+  "id": "fa-spec",
+  "role": "functional-analyst",
+  "title": "Writes a testable spec",
+  "prompt": "Write the spec for STORY-001 (vault/board/items/STORY-001.md).",
+  "seed": {
+    "vault/board/items/STORY-001.md": "---\nid: STORY-001\ntitle: Apply a discount code at checkout\nstatus: ready-for-spec\nsprint: 1\n---\n## Goal\nAs a shopper, I want to apply a discount code at checkout, so that I pay the promoted price.\n\n## Notes\nCodes have a percentage and an expiry date. One code per order. SAVE10 is 10%, OLD5 expired.\n"
+  },
+  "max_turns": 20
+}

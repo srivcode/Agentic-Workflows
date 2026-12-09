@@ -46,8 +46,17 @@ workspace/             the sandbox: all code lives here
 vault/                 second brain (Obsidian-compatible): board, specs, decisions, design, knowledge,
                        learnings, proposals, retros, metrics, profile
 scripts/               install.sh, doctor.py, apply_proposal.py (human-only)
+evals/                 agent evals: contracts, graders, live runner
 tests/                 hook tests: python3 -m pytest tests/ -q
 ```
+
+## Evals
+
+```bash
+python3 -m pytest evals -q            # free checks on every agent (also run in CI)
+python3 evals/run_live.py             # run each agent on a fixed task and grade it (uses your Claude Code)
+```
+See [evals/README.md](evals/README.md).
 
 ## Customise
 

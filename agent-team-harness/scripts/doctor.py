@@ -23,6 +23,11 @@ def check(name: str, passed: bool, fix: str = "") -> None:
 print(f"Harness doctor for {root}")
 check("python 3.10+", sys.version_info >= (3, 10), "install Python 3.10 or newer")
 check("git", shutil.which("git") is not None, "install git")
+try:
+    import pytest  # noqa: F401
+    check("pytest (static evals)", True)
+except ImportError:
+    check("pytest (static evals)", False, "python3 -m pip install --user pytest")
 claude = shutil.which("claude")
 check("claude CLI", claude is not None, "see https://code.claude.com/docs (native installer)")
 if claude:

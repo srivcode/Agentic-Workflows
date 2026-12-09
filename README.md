@@ -29,6 +29,15 @@ python3 scripts/doctor.py                     # checks Claude Code, Python, git 
 claude                                        # accept the folder trust prompt
 ```
 
+Or install a packaged release instead of cloning (`harness-latest` tracks main; use a `harness-vX.Y.Z` tag for a stable version):
+
+```bash
+gh release download harness-latest -R srivcode/Agentic-Workflows -p '*.tar.gz*'
+sha256sum -c agent-team-harness-*.tar.gz.sha256
+tar -xzf agent-team-harness-*.tar.gz
+./agent-team-harness-*/scripts/install.sh ~/agent-teams/my-team
+```
+
 On first start the **onboarding interview** runs (about 10 minutes, once): who you are, your stack (backend and frontend), code style, process, how much autonomy the team gets, and how it should talk to you. Your answers go to `vault/profile/user-style.md`, which is never committed, so everyone who installs the harness gets their own.
 
 ### Use it
@@ -143,10 +152,11 @@ See [docs/SDLC.md](docs/SDLC.md) for the lifecycle, branching model, environment
 | `ci.yml` | PR, called by CD | Build, test, coverage, Docker build |
 | `security.yml` | PR, main, weekly | CodeQL, dependency review, gitleaks, Trivy |
 | `pr-title.yml` | PR | Conventional Commit title check |
-| `claude.yml` | PR, issues, `@claude` | AI review, triage, assistant (needs the `ANTHROPIC_API_KEY` secret) |
+| `claude.yml` | PR, issues, `@claude` | AI review, triage, assistant. Off by default because it uses paid API credits: add the `ANTHROPIC_API_KEY` secret and set the repo variable `ENABLE_CLAUDE=true` to turn it on |
 | `cd.yml` | push to `main` | Build image once, promote dev -> staging -> prod |
 | `release.yml` | tag `v*.*.*` | GitHub release and versioned image tag |
 | `rollback.yml` | manual | Re-point an environment at a previous image |
 | `stale.yml` | daily | Close inactive issues and PRs |
 | `labeler.yml` | PR | Auto-label PRs by changed paths |
-| `harness.yml` | PR/push touching `agent-team-harness/` | Hook tests and install smoke test |
+| `harness.yml` | called by `harness-deploy.yml` | Hook tests and install smoke test |
+| `harness-deploy.yml` | PR/push touching `agent-team-harness/`, tag `harness-v*.*.*`, manual | Free deploy: test, package a checksummed bundle, publish to GitHub Releases (`harness-latest` from main, `harness-vX.Y.Z` from tags) |

@@ -1,6 +1,8 @@
 name: Claude
 
-# Requires repo secret ANTHROPIC_API_KEY and the Claude GitHub App installed.
+# Uses paid Anthropic API credits, so it is OFF by default. To turn it on: add the
+# repo secret ANTHROPIC_API_KEY, install the Claude GitHub App, then set the repo
+# variable ENABLE_CLAUDE=true. While it is off these jobs are skipped (no minutes, no cost).
 
 on:
   pull_request:
@@ -15,7 +17,7 @@ on:
 jobs:
   pr-review:
     name: Claude PR review
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    if: vars.ENABLE_CLAUDE == 'true' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,7 +40,7 @@ jobs:
 
   issue-triage:
     name: Claude issue triage
-    if: github.event_name == 'issues'
+    if: vars.ENABLE_CLAUDE == 'true' && github.event_name == 'issues'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -58,6 +60,7 @@ jobs:
   mention:
     name: "@claude assistant"
     if: >-
+      vars.ENABLE_CLAUDE == 'true' &&
       (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment') &&
       contains(github.event.comment.body, '@claude') &&
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)

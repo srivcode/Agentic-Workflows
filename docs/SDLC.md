@@ -41,7 +41,7 @@ Images go to `ghcr.io/<owner>/<repo>`. Every merge to `main` pushes `sha-<commit
 The deploy steps are placeholders (`TODO` in `cd.yml`) until a real target (e.g. AWS ECS) is chosen.
 
 ## One-time setup (repo settings)
-1. **Secrets:** add `ANTHROPIC_API_KEY`; install the Claude GitHub App.
+1. **Secrets (optional, costs API credits):** add `ANTHROPIC_API_KEY`, install the Claude GitHub App, then set the repo variable `ENABLE_CLAUDE=true`. Without it the Claude jobs are skipped and the rest of the pipeline stays free.
 2. **Environments:** create `dev`, `staging`, `prod`. On `prod` add required reviewers (and optionally restrict to `main`).
 3. **Branch protection / ruleset on `main`:** require PR, 1 approval, code-owner review, status checks `CI gate (required check)`,
    `Conventional Commit title`, `CodeQL (Java)`, `Dependency review`; block force pushes; linear history.

@@ -1,11 +1,8 @@
 name: Agent team harness
 
+# Reusable test job. harness-deploy.yml calls it on PRs, on main and on release tags.
 on:
-  pull_request:
-    paths: ["agent-team-harness/**", ".github/workflows/harness.yml"]
-  push:
-    branches: [main]
-    paths: ["agent-team-harness/**"]
+  workflow_call:
 
 permissions:
   contents: read

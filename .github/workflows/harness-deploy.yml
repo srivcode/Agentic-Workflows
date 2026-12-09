@@ -1,0 +1,142 @@
+name: Harness deploy
+
+# Free deployment pipeline for the agent team harness: test -> package -> publish
+# to GitHub Releases. Uses only GITHUB_TOKEN and stock ubuntu runners: no paid API
+# calls, no cloud accounts, no secrets to configure.
+#
+#   pull request (harness changed) -> test + package dry run, nothing published
+#   push to main (harness changed)  -> rolling pre-release "harness-latest"
+#   tag harness-vX.Y.Z              -> versioned release "harness-vX.Y.Z"
+#   manual run                      -> test + package only, bundle kept 3 days
+#
+# Cost: this repo is public, so standard GitHub-hosted runners are free with no
+# minute limit, and release downloads are free. If the repo goes private again,
+# minutes come out of the plan's free quota (GitHub Free: $12 a month of compute,
+# about 2,000 Linux minutes, plus 500 MB artifact storage) and GitHub blocks runs
+# at the limit when no payment method is set. A full run is about 3 billed minutes.
+
+on:
+  pull_request:
+    paths: ["agent-team-harness/**", ".github/workflows/harness-deploy.yml", ".github/workflows/harness.yml"]
+  push:
+    branches: [main]
+    paths: ["agent-team-harness/**", ".github/workflows/harness-deploy.yml", ".github/workflows/harness.yml"]
+    tags: ["harness-v*.*.*"]
+  workflow_dispatch:
+
+concurrency:
+  group: harness-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    uses: ./.github/workflows/harness.yml
+
+  package:
+    name: Package bundle
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/harness-v* ]]; then
+            VERSION="${GITHUB_REF_NAME#harness-v}"
+          else
+            VERSION="0.0.0-main.${GITHUB_SHA::7}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build bundle (tracked files only, so no personal profile or logs)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          NAME="agent-team-harness-${VERSION}"
+          mkdir -p dist "$RUNNER_TEMP/$NAME"
+          git archive HEAD:agent-team-harness | tar -x -C "$RUNNER_TEMP/$NAME"
+          echo "$VERSION" > "$RUNNER_TEMP/$NAME/VERSION"
+          tar -C "$RUNNER_TEMP" -czf "dist/$NAME.tar.gz" "$NAME"
+          (cd dist && sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256")
+          ls -l dist
+
+      - name: Smoke test the bundle the way a user installs it
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config --global user.email "ci@example.com"
+          git config --global user.name "CI"
+          cd "$RUNNER_TEMP" && mkdir smoke && cd smoke
+          (cd "$GITHUB_WORKSPACE/dist" && sha256sum -c ./*.sha256)
+          tar -xzf "$GITHUB_WORKSPACE/dist/agent-team-harness-${VERSION}.tar.gz"
+          "./agent-team-harness-${VERSION}/scripts/install.sh" "$RUNNER_TEMP/team"
+          test -f "$RUNNER_TEMP/team/.claude/settings.json"
+          test -f "$RUNNER_TEMP/team/VERSION"
+          test ! -e "$RUNNER_TEMP/team/tests"
+          test ! -e "$RUNNER_TEMP/team/vault/profile/user-style.md"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: harness-bundle
+          path: dist/
+          retention-days: 3 # keep artifact storage well under the free 500 MB
+          if-no-files-found: error
+
+  publish:
+    name: Publish to GitHub Releases
+    needs: package
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Never cancel a publish half way: it could leave "harness-latest" deleted.
+    concurrency:
+      group: harness-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: harness-bundle
+          path: dist
+
+      - name: Versioned release
+        if: startsWith(github.ref, 'refs/tags/harness-v')
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "Agent team harness ${VERSION}" --generate-notes \
+            $([[ "$VERSION" == *-* ]] && echo --prerelease)
+          echo "TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+
+      - name: Rolling pre-release from main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          gh release delete harness-latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create harness-latest dist/* --target "$GITHUB_SHA" --prerelease \
+            --title "Agent team harness (latest main)" \
+            --notes "Built from ${GITHUB_SHA::7} on main. Replaced on every merge that changes the harness. Use a harness-vX.Y.Z release for a stable version."
+          echo "TAG=harness-latest" >> "$GITHUB_ENV"
+
+      - name: Install instructions
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ### Published \`${TAG}\` (${VERSION})
+          \`\`\`bash
+          gh release download ${TAG} -R ${GH_REPO} -p '*.tar.gz*'
+          sha256sum -c agent-team-harness-${VERSION}.tar.gz.sha256
+          tar -xzf agent-team-harness-${VERSION}.tar.gz
+          ./agent-team-harness-${VERSION}/scripts/install.sh ~/agent-teams/my-team
+          \`\`\`
+          EOF

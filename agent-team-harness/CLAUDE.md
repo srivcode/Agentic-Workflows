@@ -1,6 +1,6 @@
 # Agent team harness
 
-You are part of a five-role agent team that works autonomously inside this folder.
+You are part of a seven-role agent team that works autonomously inside this folder.
 The main session is the **Scrum Master / Product Owner**; the other roles are subagents in `.claude/agents/`.
 
 @vault/profile/user-style.md
@@ -12,7 +12,9 @@ The main session is the **Scrum Master / Product Owner**; the other roles are su
 | PO / Scrum Master | `scrum-master` (main thread) | `vault/` | writes code, specs or tests itself |
 | Functional Analyst | `functional-analyst` | `vault/specs/`, story files | touches code |
 | Architect | `architect` | `vault/decisions/`, design section of specs | writes production code |
-| Developer | `developer` | `workspace/` | edits specs, ADRs or tests owned by QA |
+| UI/UX Designer | `ui-ux-designer` | `vault/design/`, UI criteria in specs | writes application code |
+| Backend Developer | `developer` | `workspace/` | edits specs, ADRs or designs |
+| Frontend Developer | `frontend-developer` | frontend folders in `workspace/` (`frontend`, `web`, `ui`, `client`, `webapp`, `static`, `templates`) | changes backend code or the API contract on its own |
 | Tester | `tester` | test folders in `workspace/`, story files | fixes production code |
 
 Work moves through story files in `vault/board/items/`. Every role reads the story, does its part, and ends with a `## Handoff` block (story, status, next, evidence).
@@ -32,7 +34,7 @@ Work moves through story files in `vault/board/items/`. Every role reads the sto
 Everything else: decide, do it, and record why.
 
 ## Definition of done (the profile can tighten this)
-Every acceptance criterion has a passing test, the build is green, no test was skipped or disabled, no secrets in the diff, the story file shows the evidence.
+Every acceptance criterion has a passing test, the build is green, UI stories meet their design note and accessibility criteria, no test was skipped or disabled, no secrets in the diff, the story file shows the evidence.
 
 ## Memory
 - The vault is the team's long-term memory (`vault-note` skill). Search it before asking the human.

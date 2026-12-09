@@ -28,7 +28,14 @@
       "Bash(pytest *)",
       "Bash(python -m pytest *)",
       "Bash(npm test *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(npm ci)",
+      "Bash(pnpm test *)",
+      "Bash(pnpm run *)",
+      "Bash(npx playwright test *)",
+      "Bash(npx vitest *)",
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)"
     ],
     "ask": [
       "Bash(git push *)",
@@ -36,7 +43,9 @@
       "Bash(git rebase *)",
       "Bash(pip install *)",
       "Bash(npm install *)",
-      "WebFetch"
+      "WebFetch",
+      "Bash(pnpm add *)",
+      "Bash(npm i *)"
     ],
     "deny": [
       "Edit(./.claude/**)",
@@ -78,13 +87,18 @@
         "~/.npm",
         "~/.sdkman",
         "~/.jdks",
-        "~/.pyenv"
+        "~/.pyenv",
+        "~/.cache/ms-playwright",
+        "~/.local/share/pnpm",
+        "~/.nvm"
       ],
       "allowWrite": [
         "~/.m2",
         "~/.gradle",
         "~/.cache/pip",
-        "~/.npm"
+        "~/.npm",
+        "~/.cache/ms-playwright",
+        "~/.local/share/pnpm"
       ],
       "denyWrite": [
         ".claude",
@@ -102,7 +116,10 @@
         "plugins.gradle.org",
         "pypi.org",
         "files.pythonhosted.org",
-        "registry.npmjs.org"
+        "registry.npmjs.org",
+        "registry.yarnpkg.com",
+        "cdn.playwright.dev",
+        "playwright.download.prss.microsoft.com"
       ]
     }
   },
@@ -181,7 +198,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "developer|tester|functional-analyst|architect",
+        "matcher": "developer|frontend-developer|tester|functional-analyst|architect|ui-ux-designer",
         "hooks": [
           {
             "type": "command",

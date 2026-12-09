@@ -28,7 +28,7 @@ tar -C "$SRC" \
   -cf - . | tar -C "$TARGET" -xf -
 mkdir -p "$TARGET/workspace" "$TARGET/vault/logs"
 # On Linux/WSL2 the sandbox only opens these build caches if they already exist.
-mkdir -p "$HOME/.m2" "$HOME/.gradle" "$HOME/.cache/pip" "$HOME/.npm" 2>/dev/null || true
+mkdir -p "$HOME/.m2" "$HOME/.gradle" "$HOME/.cache/pip" "$HOME/.npm" "$HOME/.cache/ms-playwright" 2>/dev/null || true
 
 # Version the harness and vault locally so retro changes can be reviewed and reverted.
 ( cd "$TARGET" && git init -q && git add -A && git commit -qm "chore: install agent team harness" ) || true

@@ -14,6 +14,8 @@ Ask **2 or 3 questions per message**, in plain words, and offer a default for ea
 2. **Stack**
    - Main language(s) and versions (e.g. Java 21, Python 3.12)? Frameworks (Spring Boot, FastAPI...)?
    - Build and test tools (Maven, Gradle, pytest, JUnit 5, Mockito, Testcontainers)?
+   - Is there a user interface? If yes: frontend framework (React, Angular, Vue, Thymeleaf, none yet), TypeScript or JavaScript, CSS approach (Tailwind, CSS modules, a component library), UI test tools (Vitest/Jest, Testing Library, Playwright)?
+   - Any design system or brand to follow (colours, fonts, existing screens), and the accessibility target (default: WCAG 2.2 AA)?
 3. **Code style**
    - Naming, formatting and line length? Any style guide (Google Java Style, PEP 8, your team's)?
    - Comments and docs: minimal, Javadoc/docstrings on public API, or explain-everything (useful while learning)?

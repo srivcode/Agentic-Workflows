@@ -27,6 +27,6 @@ End with:
 ## Handoff
 story: STORY-NNN
 status: ready-for-design | ready-for-dev | blocked
-next: architect | developer | scrum-master
+next: architect | ui-ux-designer | developer | scrum-master
 evidence: vault/specs/STORY-NNN.md
 ```

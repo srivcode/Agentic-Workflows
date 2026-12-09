@@ -46,6 +46,14 @@ def denied(out: dict) -> bool:
     (None, "workspace/app/Main.java", False),          # scrum master doesn't code
     (None, "vault/learnings/lessons.md", False),       # curated, human only
     ("developer", "CLAUDE.md", False),
+    ("ui-ux-designer", "vault/design/STORY-001.md", True),
+    ("ui-ux-designer", "vault/specs/STORY-001.md", True),
+    ("ui-ux-designer", "workspace/app/frontend/src/App.tsx", False),
+    ("frontend-developer", "workspace/app/frontend/src/App.tsx", True),
+    ("frontend-developer", "workspace/app/src/main/resources/templates/index.html", True),
+    ("frontend-developer", "workspace/app/src/main/java/OrderController.java", False),
+    ("frontend-developer", "vault/design/STORY-001.md", False),
+    ("tester", "workspace/app/frontend/e2e/checkout.spec.ts", True),
 ])
 def test_write_lanes(harness, role, rel, ok):
     ev = {"tool_name": "Write", "tool_input": {"file_path": str(harness / rel), "content": "x"}}
@@ -126,6 +134,20 @@ def test_handoff_required(harness):
     msg = "ok\n## Handoff\nstory: STORY-1\nstatus: ready-for-test\nnext: tester\nevidence: 12 tests green"
     assert run(harness, "handoff_gate.py", {"agent_type": "developer", "last_assistant_message": msg})[0] == 0
     assert run(harness, "handoff_gate.py", {"agent_type": "developer", "stop_hook_active": True})[0] == 0
+    no_evidence = "## Handoff\nstory: STORY-1\nstatus: ready-for-test\nnext: tester"
+    assert run(harness, "handoff_gate.py", {"agent_type": "frontend-developer", "last_assistant_message": no_evidence})[0] == 2
+
+
+def test_every_agent_is_wired(harness):
+    agents = {f.stem for f in (harness / ".claude/agents").glob("*.md")}
+    assert agents == {"scrum-master", "functional-analyst", "architect", "ui-ux-designer",
+                      "developer", "frontend-developer", "tester"}
+    sm = (harness / ".claude/agents/scrum-master.md").read_text()
+    settings = json.loads((harness / ".claude/settings.json").read_text())
+    stop_matcher = settings["hooks"]["SubagentStop"][0]["matcher"].split("|")
+    for name in agents - {"scrum-master"}:
+        assert name in sm, f"scrum-master cannot delegate to {name}"
+        assert name in stop_matcher, f"{name} has no handoff gate"
 
 
 def test_failure_captured_and_logged(harness):

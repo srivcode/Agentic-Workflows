@@ -1,6 +1,6 @@
 # Architecture: autonomous agent team harness
 
-A Claude Code harness for a five-role Scrum team that works on its own inside one folder, learns from every sprint, and adapts to whoever installs it.
+A Claude Code harness for a seven-role Scrum team that works on its own inside one folder, learns from every sprint, and adapts to whoever installs it.
 
 ## 1. The team
 
@@ -10,9 +10,13 @@ flowchart LR
   SM -->|story| FA[Functional Analyst]
   FA -->|spec + AC| AR[Architect]
   FA -->|small change| DEV
-  AR -->|ADR + design| DEV[Developer]
+  AR -->|ADR + API contract| UX[UI/UX Designer]
+  AR -->|backend design| DEV[Backend Developer]
+  UX -->|flows, screens, states, a11y| FE[Frontend Developer]
   DEV -->|branch + green build| QA[Tester]
+  FE -->|branch + green build| QA
   QA -->|defects, max 3 rounds| DEV
+  QA -->|UI defects| FE
   QA -->|test report| SM
 ```
 
@@ -21,11 +25,14 @@ flowchart LR
 | PO / Scrum Master | opus | Agent (only the 4 roles), file tools, Bash, Skill | `vault/` | backlog, sprint, story status, retro |
 | Functional Analyst | sonnet | Read, Write, Edit, Glob, Grep | `vault/specs/`, stories | spec with Given/When/Then criteria |
 | Architect | opus | file tools, WebFetch | `vault/decisions/`, spec design section | ADRs, interfaces, risks |
-| Developer | sonnet | file tools, Bash | `workspace/` | branch, code, unit tests |
-| Tester | sonnet | file tools, Bash | test folders, stories | test report, defects |
+| UI/UX Designer | opus | file tools, WebFetch | `vault/design/`, UI criteria in specs | user flow, wireframes, component states, microcopy, tokens, WCAG criteria |
+| Backend Developer (`developer`) | sonnet | file tools, Bash | `workspace/` | branch, code, unit tests |
+| Frontend Developer | sonnet | file tools, Bash | frontend folders in `workspace/` | components, pages, styles, component tests |
+| Tester | sonnet | file tools, Bash | test folders, stories | test report incl. end-to-end and accessibility scan, defects |
 
 - The Scrum Master is the main session (`"agent": "scrum-master"` in settings), so it is the only role that talks to the human.
 - Subagents cannot spawn more subagents (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`), so all flow goes through the Scrum Master and is visible on the board.
+- The Architect's **API contract** lets the backend and frontend developers work in parallel; the tester starts when both have handed off.
 - Work moves through **story files** (`vault/board/items/STORY-NNN.md`), not chat. Each role ends with a `## Handoff` block (story, status, next, evidence) that a hook enforces.
 
 ## 2. Autonomy and human gates
@@ -51,7 +58,7 @@ flowchart TB
 |---|---|---|
 | 1. OS sandbox | `sandbox.enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false`; Seatbelt on macOS, bubblewrap on Linux/WSL2 | Bash reading `~`, writing outside the folder or to the harness, network except package registries |
 | 2. Permissions | `blockReads/WritesOutsideWorkingDirectories`, deny rules for `.claude/**`, `CLAUDE.md`, `.env`, keys, `sudo`, `curl`, force-push; `disableBypassPermissionsMode` | File tools leaving the folder; dangerous commands; switching the guards off |
-| 3. Hooks | `guard_paths`, `guard_bash`, `guard_secrets` | Role writing outside its lane, symlink escapes, `../` paths, secrets in files, harness edits via shell |
+| 3. Hooks | `guard_paths`, `guard_bash`, `guard_secrets` | Role writing outside its lane (e.g. the frontend developer may only write `frontend/`, `web/`, `ui/`, `client/`, `webapp/`, `static/`, `templates/`), symlink escapes, `../` paths, secrets in files, harness edits via shell |
 | 4. Process | WIP limit 2, max 3 dev/test bounces, `maxTurns` per role, human gates | Runaway loops and silent scope creep |
 
 Install puts the harness in its **own folder** (`scripts/install.sh ~/agent-teams/my-team`), so the working directory, and therefore the sandbox, is that folder and nothing else. Native Windows cannot sandbox Bash, so the installer requires WSL2.
@@ -74,7 +81,7 @@ All hooks are standard-library Python, tested in `tests/test_hooks.py`.
 
 ## 5. The vault (second brain)
 
-Obsidian-compatible Markdown in `vault/`: board, specs, ADRs, knowledge notes, learnings, proposals, retros, metrics, logs. `CLAUDE.md` imports the profile and the curated lessons, so every role and every session starts with them. The `vault-note` skill keeps notes atomic and linked.
+Obsidian-compatible Markdown in `vault/`: board, specs, ADRs, UI designs and design tokens, knowledge notes, learnings, proposals, retros, metrics, logs. `CLAUDE.md` imports the profile and the curated lessons, so every role and every session starts with them. The `vault-note` skill keeps notes atomic and linked.
 
 ## 6. Self-improvement loop
 
@@ -94,11 +101,11 @@ flowchart LR
 
 ## 7. Onboarding interview
 
-The profile `vault/profile/user-style.md` is git-ignored, so **every person who installs the harness is interviewed** on first start. Six short rounds (about 10 minutes): who you are, stack, code style, process, autonomy, communication. The answers become rules all roles follow ("Use JUnit 5 with AssertJ", "explain Python idioms compared with Java"). Say "interview me again" to update it.
+The profile `vault/profile/user-style.md` is git-ignored, so **every person who installs the harness is interviewed** on first start. Six short rounds (about 10 minutes): who you are, stack (including frontend framework, design system and accessibility target), code style, process, autonomy, communication. The answers become rules all roles follow ("Use JUnit 5 with AssertJ", "explain Python idioms compared with Java"). Say "interview me again" to update it.
 
 ## 8. Choices and limits
 
-- **Model split**: opus for the Scrum Master and Architect (judgement), sonnet for the high-volume roles. Change `model:` per agent.
+- **Model split**: opus for the Scrum Master, Architect and UI/UX Designer (judgement), sonnet for the high-volume roles. Change `model:` per agent.
 - **Hooks are a second wall, not the first.** A Bash pattern can be dodged; the OS sandbox is what really holds. Keep `failIfUnavailable: true`.
 - **Project settings need folder trust.** Claude Code ignores the allow list, `defaultMode` and parts of the sandbox config until you accept the trust prompt for the folder.
 - Build caches (`~/.m2`, `~/.gradle`, `~/.cache/pip`, `~/.npm`) and JDK/Python installs (`~/.sdkman`, `~/.jdks`, `~/.pyenv`) are the only home folders the sandbox opens, so Maven and Gradle work. On Linux, create a cache folder before the first run or the rule has no effect.

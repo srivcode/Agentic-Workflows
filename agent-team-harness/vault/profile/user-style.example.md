@@ -10,6 +10,8 @@ updated: 2026-12-09
 ## Stack
 - Java 21, Spring Boot 3, Maven wrapper (`./mvnw`). Learning Python 3.12 for scripts.
 - Tests: JUnit 5, AssertJ, Mockito, Testcontainers for Postgres.
+- Frontend: React 19 + TypeScript (Vite) in `workspace/orders/frontend`, Tailwind, Vitest + Testing Library, Playwright for end-to-end.
+- Design: no brand yet, keep it plain; WCAG 2.2 AA.
 
 ## Code style
 - Google Java Style, 120 columns. Records for DTOs. Constructor injection only.

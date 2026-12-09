@@ -5,6 +5,8 @@ status: backlog   # backlog | ready-for-spec | ready-for-design | ready-for-dev 
 owner: scrum-master
 sprint: N
 spec: "[[specs/STORY-NNN]]"
+design:            # "[[design/STORY-NNN]]" when the story has a UI
+has_ui: false
 branch:
 ---
 ## Goal

@@ -16,14 +16,24 @@ ROLE_WRITE = {
     "scrum-master": [VAULT],
     "functional-analyst": [VAULT / "specs", VAULT / "board", INBOX],
     "architect": [VAULT / "decisions", VAULT / "specs", VAULT / "board", INBOX],
+    "ui-ux-designer": [VAULT / "design", VAULT / "specs", VAULT / "board", INBOX],
     "developer": [WORKSPACE, VAULT / "board", INBOX],
+    "frontend-developer": [VAULT / "board", INBOX],  # plus frontend folders, see below
     "tester": [VAULT / "board", VAULT / "specs", INBOX],  # plus test folders, see below
 }
 
 
+FRONTEND_DIRS = {"frontend", "web", "ui", "client", "webapp", "static", "templates"}
+
+
+def is_frontend_path(path) -> bool:
+    parts = {p.lower() for p in path.parts}
+    return is_inside(path, [WORKSPACE]) and bool(parts & FRONTEND_DIRS)
+
+
 def is_test_path(path) -> bool:
     parts = {p.lower() for p in path.parts}
-    return is_inside(path, [WORKSPACE]) and bool(parts & {"test", "tests", "__tests__", "testdata"})
+    return is_inside(path, [WORKSPACE]) and bool(parts & {"test", "tests", "__tests__", "testdata", "e2e", "__snapshots__"})
 
 
 def main() -> None:
@@ -48,6 +58,8 @@ def main() -> None:
         deny(f"{path.name} is curated by the retro and changed only through an approved proposal.")
     allowed = ROLE_WRITE.get(role, [VAULT / "board", INBOX])
     if role == "tester" and is_test_path(path):
+        return
+    if role == "frontend-developer" and is_frontend_path(path):
         return
     if not is_inside(path, allowed):
         lanes = ", ".join(str(p.relative_to(PROJECT_DIR)) for p in allowed)

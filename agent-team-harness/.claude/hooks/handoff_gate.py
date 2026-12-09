@@ -17,7 +17,7 @@ import sys
 from _common import read_event
 
 REQUIRED = ("story:", "status:", "next:")
-TESTERS_NEED_EVIDENCE = {"developer", "tester"}
+TESTERS_NEED_EVIDENCE = {"developer", "frontend-developer", "tester"}
 
 
 def main() -> None:

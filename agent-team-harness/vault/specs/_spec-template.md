@@ -13,6 +13,9 @@ links: []
    When ...
    Then ...
 
+## UI acceptance criteria
+<!-- UI/UX Designer adds these when the story has a UI -->
+
 ## Edge and error cases
 
 ## Non-functional needs

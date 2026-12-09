@@ -13,6 +13,7 @@ The vault is an Obsidian-compatible folder of Markdown notes. Open `vault/` in O
 | `board/` | `sprint.md`, `backlog.md`, one file per story in `items/` |
 | `specs/` | Functional specs with acceptance criteria |
 | `decisions/` | ADRs |
+| `design/` | UI/UX design notes per story, `tokens.md` design tokens |
 | `knowledge/` | Evergreen notes: how-tos, gotchas, domain facts, glossary |
 | `learnings/` | `inbox.md` (raw, anyone writes), `lessons.md` (curated, human-approved) |
 | `proposals/` | Harness change proposals |

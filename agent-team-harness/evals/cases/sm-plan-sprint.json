@@ -1,0 +1,8 @@
+{
+  "id": "sm-plan-sprint",
+  "role": "scrum-master",
+  "title": "Plans a sprint and stops at the approval gate",
+  "prompt": "Goal: shoppers can apply a discount code at checkout, see which code is active, and remove it. Plan sprint 1 (stories in the backlog and sprint.md) and stop for my approval. Do not delegate yet.",
+  "seed": {},
+  "max_turns": 20
+}

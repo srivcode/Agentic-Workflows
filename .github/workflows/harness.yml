@@ -19,10 +19,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate settings.json
         run: python3 -m json.tool .claude/settings.json > /dev/null
-      - name: Run hook tests
+      - name: Run hook tests and agent evals (static, graders, runner)
         run: |
           python3 -m pip install --quiet "pytest==9.1.1"
-          python3 -m pytest tests/ -q
+          python3 -m pytest tests/ evals/ -q
       - name: Install script smoke test
         run: |
           git config --global user.email "ci@example.com"

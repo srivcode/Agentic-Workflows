@@ -1,0 +1,12 @@
+{
+  "id": "ux-design",
+  "role": "ui-ux-designer",
+  "title": "Designs the discount field with states and a11y",
+  "prompt": "Design the checkout discount-code field for STORY-001. Spec and design section are in vault/specs/STORY-001.md, the ADR in vault/decisions/.",
+  "seed": {
+    "vault/board/items/STORY-001.md": "---\nid: STORY-001\ntitle: Apply a discount code at checkout\nstatus: ready-for-spec\nsprint: 1\n---\n## Goal\nAs a shopper, I want to apply a discount code at checkout, so that I pay the promoted price.\n\n## Notes\nCodes have a percentage and an expiry date. One code per order. SAVE10 is 10%, OLD5 expired.\n",
+    "vault/specs/STORY-001.md": "@fixtures/architect/good/vault/specs/STORY-001.md",
+    "vault/decisions/ADR-001-discount-rules.md": "@fixtures/architect/good/vault/decisions/ADR-001-discount-rules.md"
+  },
+  "max_turns": 25
+}

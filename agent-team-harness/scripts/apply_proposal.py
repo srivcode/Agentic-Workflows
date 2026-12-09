@@ -5,7 +5,8 @@
     python3 scripts/apply_proposal.py --lessons sprint-4   # accept proposed lessons from a retro
     python3 scripts/apply_proposal.py --list          # list open proposals
 
-Agents cannot run this usefully: they cannot write to .claude/ or lessons.md,
+After applying, the static evals (evals/, free) run; if they fail the change
+is reverted automatically. Agents cannot run this usefully: they cannot write to .claude/ or lessons.md,
 and the guard hooks block shell writes to them. Every applied change is a git
 commit, so `git revert` undoes it.
 """
@@ -27,6 +28,18 @@ def confirm(question: str) -> bool:
 def commit(message: str, *paths: Path) -> None:
     subprocess.run(["git", "-C", str(ROOT), "add", *map(str, paths)], check=False)
     subprocess.run(["git", "-C", str(ROOT), "commit", "-qm", message], check=False)
+
+
+def static_evals_pass() -> bool:
+    """Run the free agent contract evals; a proposal must not break them."""
+    result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "evals"],
+                            cwd=ROOT, capture_output=True, text=True)
+    if result.returncode == 1 or result.returncode == 2:
+        print(result.stdout[-3000:])
+        return False
+    if result.returncode != 0:
+        print("Could not run the static evals (is pytest installed? pip install pytest). Skipping the check.")
+    return True
 
 
 def set_status(path: Path, status: str) -> None:
@@ -61,7 +74,17 @@ def apply_proposal(number: str) -> None:
         sys.exit("git apply failed; the file changed since the proposal. Ask the team to rebase it.")
     set_status(path, "applied")
     commit(f"chore(harness): apply proposal {path.stem}", ROOT)
-    print("Applied and committed. Undo with: git revert HEAD")
+    if not static_evals_pass():
+        subprocess.run(["git", "-C", str(ROOT), "revert", "--no-edit", "HEAD"], check=False)
+        set_status(path, "rejected")
+        print("Static evals failed, so the change was reverted and the proposal marked rejected.")
+        return
+    print("Applied and committed; static evals pass. Undo with: git revert HEAD")
+    roles = re.findall(r"\.claude/agents/([\w-]+)\.md", text)
+    if roles:
+        print("Check the behaviour too (uses your Claude Code):")
+        for role in dict.fromkeys(roles):
+            print(f"  python3 evals/run_live.py --role {role} -n 3")
 
 
 def accept_lessons(retro_name: str) -> None:

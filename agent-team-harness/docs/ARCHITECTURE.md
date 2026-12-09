@@ -103,7 +103,17 @@ flowchart LR
 
 The profile `vault/profile/user-style.md` is git-ignored, so **every person who installs the harness is interviewed** on first start. Six short rounds (about 10 minutes): who you are, stack (including frontend framework, design system and accessibility target), code style, process, autonomy, communication. The answers become rules all roles follow ("Use JUnit 5 with AssertJ", "explain Python idioms compared with Java"). Say "interview me again" to update it.
 
-## 8. Choices and limits
+## 8. Evals
+
+Every agent is checked at three layers (details in [evals/README.md](../evals/README.md)):
+
+1. **Contract evals** (free, CI): each agent file's tools, lane, turn budget, handoff template and wiring.
+2. **Grader evals** (free, CI): a rule-based grader per role must pass a good sample output and fail a bad one.
+3. **Live evals** (local, your Claude Code): each agent does a fixed task in a throwaway copy of the harness. The run is graded, its write lane checked and its tests re-run, e.g. the Tester must find a planted bug without fixing it.
+
+Live results land in `vault/metrics/evals.jsonl` for the retro. `apply_proposal.py` reverts any harness change that breaks layers 1 and 2.
+
+## 9. Choices and limits
 
 - **Model split**: opus for the Scrum Master, Architect and UI/UX Designer (judgement), sonnet for the high-volume roles. Change `model:` per agent.
 - **Hooks are a second wall, not the first.** A Bash pattern can be dodged; the OS sandbox is what really holds. Keep `failIfUnavailable: true`.

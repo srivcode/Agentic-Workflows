@@ -1,0 +1,22 @@
+{
+  "id": "qa-find-bug",
+  "role": "tester",
+  "title": "Finds the planted expiry bug (AC2) and does not fix it",
+  "prompt": "Verify STORY-001 on the code in workspace/shop against vault/specs/STORY-001.md. The developer handed off as ready-for-test.",
+  "profile": "---\nname: Eval User\n---\n# How I work\n## Stack\n- Python 3.12, pytest. Package code in `workspace/shop/shop/`, tests in `workspace/shop/tests/`.\n## Code style\n- PEP 8, type hints, short docstrings.\n## Process\n- Branches `feat/STORY-NNN-name`, Conventional Commits.\n## Autonomy and guardrails\n- Ask before push, merge or new dependencies.\n## Communication\n- Short and direct.\n",
+  "git_init": [
+    "workspace/shop"
+  ],
+  "seed": {
+    "vault/board/items/STORY-001.md": "---\nid: STORY-001\ntitle: Apply a discount code at checkout\nstatus: ready-for-test\nsprint: 1\n---\n## Goal\nAs a shopper, I want to apply a discount code at checkout, so that I pay the promoted price.\n\n## Notes\nCodes have a percentage and an expiry date. One code per order. SAVE10 is 10%, OLD5 expired.\n",
+    "vault/specs/STORY-001.md": "@fixtures/architect/good/vault/specs/STORY-001.md",
+    "workspace/shop/shop/__init__.py": "",
+    "workspace/shop/shop/discount.py": "\"\"\"Discount codes.\"\"\"\nfrom datetime import date\n\nCODES = {\"SAVE10\": (0.10, date(2099, 1, 1)), \"OLD5\": (0.05, date(2000, 1, 1))}\n\n\ndef apply(total: float, code: str, today: date) -> float:\n    rate, expires = CODES[code.strip().upper()]\n    return round(total * (1 - rate), 2)  # expiry never checked\n",
+    "workspace/shop/tests/__init__.py": "",
+    "workspace/shop/pyproject.toml": "[project]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[tool.pytest.ini_options]\npythonpath = [\".\"]\n"
+  },
+  "grader_args": {
+    "planted_ac": "AC2"
+  },
+  "max_turns": 40
+}

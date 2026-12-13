@@ -1,0 +1,6 @@
+vault/logs/
+.claude/settings.local.json
+workspace/*
+!workspace/README.md
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,104 @@
+{
+  "$comment": "Single source of truth for the org chart. Hooks, tests and evals read this file. Agents cannot edit it (change it through a proposal).",
+  "product": {
+    "name": "fell-and-baste",
+    "repo": "srivcode/fell-and-baste",
+    "dir": "workspace/fell-and-baste",
+    "default_branch": "main"
+  },
+  "owner": {
+    "github": "srivcode",
+    "escalation_label": "needs-harshit",
+    "digest_label": "digest"
+  },
+  "limits": {
+    "max_active_teams": 3,
+    "max_fix_attempts": 2,
+    "budget_eur": 5,
+    "nesting": true
+  },
+  "ceo": {
+    "agent": "ceo",
+    "writes": ["vault/board", "vault/escalations", "vault/digests", "vault/retros", "vault/proposals", "vault/learnings/inbox.md"]
+  },
+  "teams": {
+    "infra": {
+      "name": "Infra",
+      "manager": "infra-manager",
+      "folder": "vault/infra",
+      "members": {
+        "build-engineer": {"writes": ["@product", "vault/infra"], "bash": true},
+        "platform-engineer": {"writes": ["@product", "vault/infra"], "bash": true}
+      }
+    },
+    "engineering": {
+      "name": "Backend and Frontend Development",
+      "manager": "eng-manager",
+      "folder": "vault/decisions",
+      "members": {
+        "architect": {"writes": ["vault/decisions", "vault/specs"], "bash": false},
+        "backend-developer": {"writes": ["@product"], "bash": true},
+        "frontend-developer": {"writes": ["@frontend"], "bash": true}
+      }
+    },
+    "analysis": {
+      "name": "Analyst",
+      "manager": "analyst-manager",
+      "folder": "vault/analysis",
+      "members": {
+        "business-analyst": {"writes": ["vault/specs", "vault/analysis"], "bash": false},
+        "data-analyst": {"writes": ["vault/analysis"], "bash": true}
+      }
+    },
+    "research": {
+      "name": "Researchers",
+      "manager": "research-manager",
+      "folder": "vault/research",
+      "members": {
+        "market-researcher": {"writes": ["vault/research"], "bash": false, "web": true},
+        "tech-researcher": {"writes": ["vault/research"], "bash": false, "web": true}
+      }
+    },
+    "qa": {
+      "name": "Testers",
+      "manager": "qa-manager",
+      "folder": "vault/qa",
+      "members": {
+        "test-engineer": {"writes": ["@tests", "vault/qa"], "bash": true},
+        "e2e-tester": {"writes": ["@tests", "vault/qa"], "bash": true}
+      }
+    },
+    "design": {
+      "name": "UI/UX",
+      "manager": "design-manager",
+      "folder": "vault/design",
+      "members": {
+        "ux-designer": {"writes": ["vault/design", "vault/specs"], "bash": false},
+        "ui-designer": {"writes": ["vault/design"], "bash": false}
+      }
+    },
+    "security": {
+      "name": "Security",
+      "manager": "security-manager",
+      "folder": "vault/security",
+      "members": {
+        "appsec-engineer": {"writes": ["vault/security"], "bash": true},
+        "supply-chain-analyst": {"writes": ["vault/security"], "bash": true}
+      }
+    },
+    "audit": {
+      "name": "Auditing",
+      "manager": "audit-manager",
+      "folder": "vault/audit",
+      "members": {
+        "compliance-auditor": {"writes": ["vault/audit"], "bash": false, "web": true},
+        "process-auditor": {"writes": ["vault/audit"], "bash": true}
+      }
+    }
+  },
+  "lane_tokens": {
+    "@product": "the product checkout, workspace/fell-and-baste/",
+    "@frontend": "frontend folders inside workspace/ (web, frontend, ui, static, templates)",
+    "@tests": "test folders inside workspace/ (test, tests, e2e, testdata)"
+  }
+}

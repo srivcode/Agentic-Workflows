@@ -1,0 +1,91 @@
+# Agent startup org
+
+A small company of Claude Code agents that works on one product, [fell-and-baste](https://github.com/srivcode/fell-and-baste). A **CEO** agent runs the main session, eight **teams** each have a **manager** that delegates to its own specialists, and **you sit at the top**: you only see decisions that need you and one short digest a day.
+
+It is built from the [agent team harness](../agent-team-harness/) (same sandbox, hooks, vault and self-improvement loop) with a management layer added.
+
+```mermaid
+flowchart TB
+  H((Harshit)) <-->|needs-harshit issues, daily digest, PR merges| CEO[CEO<br/>main session]
+  GH[(GitHub issues<br/>fell-and-baste)] -->|triage| CEO
+  CEO --> IM[Infra manager]
+  CEO --> EM[Engineering manager]
+  CEO --> AM[Analyst manager]
+  CEO --> RM[Research manager]
+  CEO --> QM[QA manager]
+  CEO --> DM[UI/UX manager]
+  CEO --> SM[Security manager]
+  CEO --> AU[Audit manager]
+  IM --> I1[build-engineer] & I2[platform-engineer]
+  EM --> E1[architect] & E2[backend-developer] & E3[frontend-developer]
+  AM --> A1[business-analyst] & A2[data-analyst]
+  RM --> R1[market-researcher] & R2[tech-researcher]
+  QM --> Q1[test-engineer] & Q2[e2e-tester]
+  DM --> D1[ux-designer] & D2[ui-designer]
+  SM --> S1[appsec-engineer] & S2[supply-chain-analyst]
+  AU --> U1[compliance-auditor] & U2[process-auditor]
+```
+
+## What you see, and nothing else
+| You get | When |
+|---|---|
+| An issue labelled `needs-harshit` with options and a recommendation | A merge, payments or any spend, customer data, secrets or deploys, a product-direction choice, a high or critical security or compliance finding, or a failure the team could not fix in 2 tries |
+| A pull request on fell-and-baste | Work passed QA (and Security when it touches auth, payments, the Gateway or customer data). You merge; agents never do |
+| A pinned `digest` issue and `vault/digests/YYYY-MM-DD.md` | Once a day the org worked. Five lines: needs you, ready to merge, done, in progress, spend |
+
+The rules come from your founding interview and live in [vault/charter.md](vault/charter.md), which no agent can edit.
+
+## Install
+
+**Needs:** macOS, Linux or WSL2 · [Claude Code](https://code.claude.com/docs) 2.1.217 or later (nested subagents) · JDK 21 · Python 3.10+ · git · [GitHub CLI](https://cli.github.com) logged in (`gh auth login`). On Linux/WSL2 also `bubblewrap` and `socat`. Docker is optional (for the Infra team).
+
+```bash
+git clone https://github.com/srivcode/Agentic-Workflows.git
+cd Agentic-Workflows/startup-org
+./scripts/install.sh ~/agent-orgs/fell-and-baste   # copies the org and clones fell-and-baste into workspace/
+cd ~/agent-orgs/fell-and-baste
+python3 scripts/doctor.py                          # checks Claude Code, JDK, gh login, the product checkout
+claude                                             # accept the folder trust prompt
+```
+
+## Use it
+1. Open issues on fell-and-baste for what you want (or just tell the CEO).
+2. In Claude Code say **"triage and go"**. The CEO labels each issue `team:<id>`, makes work items, and starts at most 3 teams.
+3. Walk away. Check GitHub for `needs-harshit` issues, PRs to merge, and the pinned digest.
+4. Answer a decision by commenting on its issue; next session the CEO reads it and carries on.
+5. Every so often the CEO runs a retro and proposes lessons or org changes. Review them:
+   ```bash
+   python3 scripts/apply_proposal.py --list
+   python3 scripts/apply_proposal.py 001                 # shows the diff, asks y/n, commits
+   python3 scripts/apply_proposal.py --lessons retro-2026-12-20
+   ```
+
+## Cost
+Runs on your Claude plan through Claude Code, so the org itself costs nothing extra. CI is free. The sandbox has no route to `api.anthropic.com` or `api.mollie.com` and the hooks refuse commands that set `ANTHROPIC_API_KEY`, `MOLLIE_API_KEY` or `PAYMENTS=mollie`, so the shop's own agents and payments cannot spend money. Any cost at all becomes a `needs-harshit` decision, tracked in `vault/escalations/spend.md` against the 5 EUR budget.
+
+Usage limits are the real constraint: 25 agents can burn through a plan quickly, so only teams with work start, and never more than 3 at once (`limits.max_active_teams` in `org.json`). Managers and most specialists use `sonnet`; the CEO, architect, AppSec engineer and compliance auditor use `opus`.
+
+## Change the org
+Everything structural is in [org.json](org.json): teams, managers, members, write lanes, limits. Hooks and tests read it, so a new specialist is one entry there plus one file in `.claude/agents/`. Agents can only propose such changes; you apply them.
+
+If Claude Code on your machine refuses nested subagents, set `"nesting": false` under `limits` in `org.json`. Managers then return a plan and the CEO calls the specialists itself.
+
+## Layout
+```
+startup-org/
+  CLAUDE.md               org chart, gates, definition of done (every agent reads it)
+  org.json                teams, managers, specialists, lanes, limits
+  .claude/agents/         ceo + 8 managers + 17 specialists
+  .claude/skills/         triage, run-org, escalate, digest, retro, propose-improvement
+  .claude/hooks/          guard_paths, guard_bash, guard_wip, guard_secrets, handoff_gate, session_start, session_wrap, log_activity, capture_failure
+  vault/charter.md        your rules (read-only for agents)
+  vault/board/items/      work items (WI-NNN.md)
+  vault/escalations/      decisions for you, and the spend log
+  vault/digests/          daily digests
+  vault/<team folders>/   specs, decisions, design, research, analysis, qa, security, audit, infra
+  workspace/fell-and-baste/  the product (its own git repo)
+  scripts/                install, doctor, apply_proposal
+  tests/ evals/           hook tests and contract checks (free, run in CI)
+```
+
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

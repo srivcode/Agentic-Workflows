@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "agent": "ceo",
+  "env": {
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "2"
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "disableBypassPermissionsMode": "disable",
+    "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true,
+    "allow": [
+      "Read(./workspace/**)",
+      "Read(./vault/**)",
+      "Edit(./workspace/**)",
+      "Edit(./vault/**)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch *)",
+      "Bash(git checkout -b *)",
+      "Bash(mvn *)",
+      "Bash(./mvnw *)",
+      "Bash(gradle *)",
+      "Bash(./gradlew *)",
+      "Bash(pytest *)",
+      "Bash(python -m pytest *)",
+      "Bash(npx playwright test *)",
+      "Bash(./build.sh*)",
+      "Bash(./test.sh*)",
+      "Bash(./run.sh*)",
+      "Bash(java *)",
+      "Bash(javac *)",
+      "Bash(python3 tools/*)",
+      "Bash(docker compose *)",
+      "Bash(docker build *)",
+      "Bash(git push -u origin *)",
+      "Bash(git push origin *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git branch *)",
+      "Bash(gh issue *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh label *)",
+      "Bash(gh search *)"
+    ],
+    "ask": [
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(pip install *)",
+      "Bash(npm install *)",
+      "Bash(npx playwright install *)"
+    ],
+    "deny": [
+      "Edit(./.claude/**)",
+      "Edit(./CLAUDE.md)",
+      "Edit(./scripts/**)",
+      "Edit(./vault/learnings/lessons.md)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/id_rsa*)",
+      "Bash(sudo *)",
+      "Bash(su *)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard *)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(chmod 777 *)",
+      "Edit(./org.json)",
+      "Edit(./vault/charter.md)",
+      "Bash(gh pr merge *)",
+      "Bash(gh secret *)",
+      "Bash(gh release *)",
+      "Bash(gh repo *)",
+      "Bash(gh api *)",
+      "Bash(gh auth *)",
+      "Bash(git push origin main*)",
+      "Bash(git push -u origin main*)",
+      "Bash(docker push *)",
+      "Bash(docker login *)",
+      "WebFetch(domain:api.anthropic.com)",
+      "WebFetch(domain:api.mollie.com)",
+      "Read(~/.config/gh/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyRead": [
+        "~/"
+      ],
+      "allowRead": [
+        ".",
+        "~/.m2",
+        "~/.gradle",
+        "~/.cache/pip",
+        "~/.sdkman",
+        "~/.jdks",
+        "~/.pyenv",
+        "~/.cache/ms-playwright",
+        "~/.config/gh",
+        "~/.gitconfig",
+        "~/.docker"
+      ],
+      "allowWrite": [
+        "~/.m2",
+        "~/.gradle",
+        "~/.cache/pip",
+        "~/.cache/ms-playwright"
+      ],
+      "denyWrite": [
+        ".claude",
+        "CLAUDE.md",
+        "scripts",
+        "org.json",
+        "vault/charter.md",
+        "vault/learnings/lessons.md",
+        ".git/hooks"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "repo.maven.apache.org",
+        "repo1.maven.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "cdn.playwright.dev",
+        "playwright.download.prss.microsoft.com",
+        "github.com",
+        "api.github.com",
+        "uploads.github.com",
+        "codeload.github.com",
+        "registry-1.docker.io",
+        "auth.docker.io",
+        "production.cloudflare.docker.com"
+      ]
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session_start.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_wip.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_paths.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_bash.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_secrets.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/log_activity.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/capture_failure.py\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "infra-manager|build-engineer|platform-engineer|eng-manager|architect|backend-developer|frontend-developer|analyst-manager|business-analyst|data-analyst|research-manager|market-researcher|tech-researcher|qa-manager|test-engineer|e2e-tester|design-manager|ux-designer|ui-designer|security-manager|appsec-engineer|supply-chain-analyst|audit-manager|compliance-auditor|process-auditor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/handoff_gate.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session_wrap.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+name: Startup org
+
+# Free checks for the agent startup org: hook tests, contract evals and an
+# install smoke test. No model calls, no secrets.
+
+on:
+  pull_request:
+    paths: ["startup-org/**", ".github/workflows/startup-org.yml"]
+  push:
+    branches: [main]
+    paths: ["startup-org/**", ".github/workflows/startup-org.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: startup-org-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Org hook tests and contract evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: startup-org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate JSON
+        run: |
+          python3 -m json.tool .claude/settings.json > /dev/null
+          python3 -m json.tool org.json > /dev/null
+      - name: Run hook tests and contract evals
+        run: |
+          python3 -m pip install --quiet "pytest==9.1.1"
+          python3 -m pytest tests/ evals/ -q
+      - name: Install script smoke test
+        env:
+          SKIP_PRODUCT_CLONE: "1"
+        run: |
+          git config --global user.email "ci@example.com"
+          git config --global user.name "CI"
+          ./scripts/install.sh "$RUNNER_TEMP/org"
+          test -f "$RUNNER_TEMP/org/.claude/settings.json"
+          test -f "$RUNNER_TEMP/org/vault/charter.md"

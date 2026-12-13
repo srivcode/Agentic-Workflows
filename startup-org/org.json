@@ -13,6 +13,7 @@
   },
   "limits": {
     "max_active_teams": 3,
+    "exempt_from_limit": ["architecture"],
     "max_fix_attempts": 2,
     "budget_eur": 5,
     "nesting": true

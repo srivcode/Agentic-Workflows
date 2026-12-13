@@ -66,7 +66,7 @@ claude                                             # accept the folder trust pro
 ## Cost
 Runs on your Claude plan through Claude Code, so the org itself costs nothing extra. CI is free. The sandbox has no route to `api.anthropic.com` or `api.mollie.com` and the hooks refuse commands that set `ANTHROPIC_API_KEY`, `MOLLIE_API_KEY` or `PAYMENTS=mollie`, so the shop's own agents and payments cannot spend money. Any cost at all becomes a `needs-harshit` decision, tracked in `vault/escalations/spend.md` against the 5 EUR budget.
 
-Usage limits are the real constraint: 25 agents can burn through a plan quickly, so only teams with work start, and never more than 3 at once (`limits.max_active_teams` in `org.json`). Managers and most specialists use `sonnet`; the CEO, the three architects, the AppSec engineer and the compliance auditor use `opus`.
+Usage limits are the real constraint: 25 agents can burn through a plan quickly, so only teams with work start, and never more than 3 at once (`limits.max_active_teams` in `org.json`). The Architecture team's plans and reviews are exempt (`limits.exempt_from_limit`), so a review never holds up a PR. Managers and most specialists use `sonnet`; the CEO, the three architects, the AppSec engineer and the compliance auditor use `opus`.
 
 ## Change the org
 Everything structural is in [org.json](org.json): teams, managers, members, write lanes, limits. Hooks and tests read it. To add a specialist, run `python3 scripts/new_role.py <team> <name> --writes vault/<folder>`, fill in the agent file, and run the tests: the contract checks list every place that still needs the new role. Agents can only propose such changes; you apply them.

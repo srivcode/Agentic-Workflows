@@ -4,6 +4,9 @@ description: Turn new GitHub issues on fell-and-baste into work items and assign
 ---
 # Triage (CEO)
 
+0. **Answers first.** For every escalation in `vault/escalations/` with `status: raised`, read its issue:
+   `gh issue view <number> --repo srivcode/fell-and-baste --comments`
+   If Harshit (srivcode) has answered, record it under `## Decision` (`status: decided`), close the issue with a comment saying what happens next, and set the blocked item back to `ready`. An unanswered escalation older than 3 days goes on line 1 of the next digest again; never open a second issue for it.
 1. List open issues that no team owns yet:
    `gh issue list --repo srivcode/fell-and-baste --state open --limit 50 --json number,title,labels,body`
    Skip issues labelled `needs-harshit`, `digest`, or any `team:*` label.

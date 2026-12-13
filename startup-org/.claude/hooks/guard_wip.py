@@ -9,15 +9,18 @@
 2. At most `limits.max_active_teams` teams work at once. A team is active when a
    work item in vault/board/items/ has `team: <id>` and `status: in-progress`.
    Starting a new team past the limit is refused; finish or park an item first.
+   Teams in `limits.exempt_from_limit` (the Architecture team: short plans and
+   reviews that gate every PR) neither count nor wait, by Harshit's decision
+   of 2026-12-13.
 """
 from _common import VAULT, deny, front_matter, load_org, read_event, roles
 
 
-def active_teams() -> set[str]:
+def active_teams(exempt: set[str]) -> set[str]:
     teams = set()
     for item in (VAULT / "board" / "items").glob("*.md"):
         meta = front_matter(item)
-        if meta.get("status") == "in-progress" and meta.get("team"):
+        if meta.get("status") == "in-progress" and meta.get("team") and meta["team"] not in exempt:
             teams.add(meta["team"])
     return teams
 
@@ -42,8 +45,9 @@ def main() -> None:
         deny(f"{caller} may delegate only inside its own team. Hand cross-team work back to the CEO in your report.")
     if c.get("kind") == "member":
         deny("Specialists do not delegate. Put what you need in your handoff.")
-    if t["kind"] == "manager":
-        active = active_teams()
+    exempt = set(org["limits"].get("exempt_from_limit", []))
+    if t["kind"] == "manager" and t["team"] not in exempt:
+        active = active_teams(exempt)
         limit = org["limits"]["max_active_teams"]
         if t["team"] not in active and len(active) >= limit:
             deny(f"{len(active)} teams are already active ({', '.join(sorted(active))}); the limit is {limit}. "

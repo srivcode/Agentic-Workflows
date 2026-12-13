@@ -1,0 +1,7 @@
+# Files that agent-team-harness/ and startup-org/ both ship and that must stay identical.
+# Each folder installs on its own, so the files are copied rather than imported;
+# tools/check_shared.py (run in CI) fails if a copy drifts. Change both, or neither.
+.claude/hooks/guard_secrets.py
+.claude/hooks/log_activity.py
+.claude/hooks/capture_failure.py
+scripts/apply_proposal.py

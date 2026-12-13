@@ -163,6 +163,15 @@ def test_at_most_three_active_teams(org):
     assert not denied(call(org, None, "research-manager"))
 
 
+def test_architecture_reviews_are_exempt_from_the_limit(org):
+    for n, team in enumerate(["infra", "engineering", "qa"], 1):
+        item(org, n, team, "in-progress")
+    item(org, 4, "architecture", "in-progress")
+    assert not denied(call(org, None, "architecture-manager"))   # reviews never wait for a slot
+    item(org, 1, "infra", "done")
+    assert not denied(call(org, None, "security-manager"))       # and never take one
+
+
 def test_nesting_fallback_lets_ceo_call_members(org):
     cfg = json.loads((org / "org.json").read_text())
     cfg["limits"]["nesting"] = False

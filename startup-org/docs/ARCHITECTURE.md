@@ -52,7 +52,7 @@ Encoded three times, so one miss is not enough:
 The OS sandbox (bubblewrap or Seatbelt) is under all of this, as in the harness: writes only inside the org folder, network only to package registries, GitHub and Docker Hub.
 
 ## 4. Limits that keep it cheap
-- At most 3 active teams (`guard_wip.py` counts items with `status: in-progress` per team).
+- At most 3 active teams (`guard_wip.py` counts items with `status: in-progress` per team). The Architecture team is exempt: its plans and reviews are short and gate every PR.
 - `maxTurns` on every subagent (30 to 60).
 - A failure gets 2 attempts, then it is an escalation, not a loop.
 - Opus only where judgement matters (CEO, the three architects, AppSec, compliance).

@@ -3,16 +3,38 @@
 Three things that work together to ship Java 21 services with AI in the loop:
 
 1. **[Agent team harness](agent-team-harness/)**: a seven-role Scrum team for Claude Code that plans, designs, builds and tests software **on its own inside a sandbox folder** on your machine. It keeps a second-brain vault, improves itself after every sprint (you approve each change), and interviews every new user to learn their style.
-2. **SDLC and CI/CD pipeline**: GitHub Actions workflows for build, security, release and environment promotion, with Claude in review and triage. The team's pull requests land here.
+2. **SDLC and CI/CD pipeline**: GitHub Actions workflows for build, security, release and environment promotion, with optional Claude review and triage. It is the template a product repo copies; the agents' pull requests are checked by the copy in the product repo.
 3. **[Agent startup org](startup-org/)**: the harness grown into a small company for one product, [fell-and-baste](https://github.com/srivcode/fell-and-baste). A CEO agent, nine teams (Architecture, Infra, Engineering, Analyst, Research, QA, UI/UX, Security, Auditing), each with a manager that delegates to its own specialists. Work comes in as GitHub issues; you see only `needs-harshit` decisions and a daily digest. See [startup-org/README.md](startup-org/README.md).
 
+## Repository architecture
+
 ```mermaid
-flowchart LR
-  You((You)) -->|goal| Team[Agent team<br/>local sandbox]
-  Team -->|branch + PR, after you approve the push| GH[GitHub PR]
-  GH --> CI[CI + security + Claude review]
-  CI -->|merge| CD[CD: dev -> staging -> prod]
+flowchart TB
+  subgraph Repo[Agentic-Workflows]
+    H[agent-team-harness/<br/>7-role Scrum team, any project]
+    O[startup-org/<br/>CEO + 9 teams, one product]
+    S[tools/shared-files.txt<br/>hooks both ship, kept identical by CI]
+    P[.github/ + docs/SDLC.md<br/>CI/CD pipeline template]
+  end
+  H -. same core .- S
+  O -. same core .- S
+  You((You)) -->|goal + sprint approval| H
+  You -->|GitHub issues, merges, decisions| O
+  O -->|branches + PRs| FB[(srivcode/fell-and-baste)]
+  H -->|branches + PRs| ANY[(your project repo)]
+  FB --> P
+  ANY --> P
 ```
+
+| Part | Use it when | You see | Runs on |
+|---|---|---|---|
+| [agent-team-harness](agent-team-harness/) | You want a team to build something with you sprint by sprint | Sprint goal, demo, retro | Your Claude Code, locally |
+| [startup-org](startup-org/) | You want a standing org to work through one product's GitHub issues on its own | `needs-harshit` decisions, PRs to merge, a daily digest | Your Claude Code, locally |
+| [SDLC pipeline](docs/SDLC.md) | A product repo needs build, security, release and promotion | GitHub checks | GitHub Actions (free on public repos) |
+
+Both agent setups share one core: the OS sandbox, the guard hooks, the vault and the propose-then-approve self-improvement loop. Each installs into its own folder, so the shared files are copied, not imported; `tools/check_shared.py` fails CI if a copy drifts. Neither calls a paid API: they run on your Claude plan, and the Claude jobs in CI are off unless you turn them on.
+
+Architecture review and the list of known gaps: [docs/ARCHITECTURE-REVIEW.md](docs/ARCHITECTURE-REVIEW.md).
 
 ---
 
@@ -159,7 +181,7 @@ agent-team-harness/
 
 ## SDLC and CI/CD pipeline
 
-See [docs/SDLC.md](docs/SDLC.md) for the lifecycle, branching model, environment promotion and one-time repo setup.
+This repo holds no application code, so the Maven, Docker and CD jobs skip here; the workflows are the template a product repo copies. See [docs/SDLC.md](docs/SDLC.md) for the lifecycle, branching model, environment promotion and one-time repo setup.
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
@@ -173,4 +195,6 @@ See [docs/SDLC.md](docs/SDLC.md) for the lifecycle, branching model, environment
 | `stale.yml` | daily | Close inactive issues and PRs |
 | `labeler.yml` | PR | Auto-label PRs by changed paths |
 | `harness.yml` | called by `harness-deploy.yml` | Hook tests, static agent evals and install smoke test |
+| `harness-deploy.yml` | harness changes, `harness-v*` tags | Package the harness and publish it to GitHub Releases |
+| `startup-org.yml` | org, harness or `tools/` changes | Shared-file drift check, org hook tests, contract evals, install smoke test |
 | `harness-deploy.yml` | PR/push touching `agent-team-harness/`, tag `harness-v*.*.*`, manual | Free deploy: test, package a checksummed bundle, publish to GitHub Releases (`harness-latest` from main, `harness-vX.Y.Z` from tags) |

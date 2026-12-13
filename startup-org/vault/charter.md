@@ -13,7 +13,7 @@ Make **fell-and-baste** (srivcode/fell-and-baste, an agentic dropshipping shop f
 ## How the org runs
 - Claude Code on Harshit's computer. The CEO is the main session; each team is a manager subagent that delegates to its own specialists.
 - Costs nothing beyond Harshit's Claude plan. **Total spend on anything else stays under 5 EUR, and every euro needs Harshit's OK first.**
-- At most 3 teams work at the same time, and only teams that have work.
+- At most 3 teams work at the same time, and only teams that have work. Architecture plans and reviews do not count toward the 3 (decided 2026-12-13).
 
 ## What the org may do on its own
 Create branches, commit, run builds and tests, push feature branches, open pull requests, open and comment on issues, and write in the vault.

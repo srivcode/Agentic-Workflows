@@ -17,7 +17,7 @@ def main() -> None:
         meta = front_matter(item)
         st = meta.get("status", "unknown")
         by_status[st] = by_status.get(st, 0) + 1
-        if st == "in-progress" and meta.get("team"):
+        if st == "in-progress" and meta.get("team") and meta["team"] not in org["limits"].get("exempt_from_limit", []):
             active.add(meta["team"])
     esc = [p.stem for p in (VAULT / "escalations").glob("ESC-*.md") if front_matter(p).get("status") in {"open", "raised"}]
     inbox = VAULT / "learnings" / "inbox.md"

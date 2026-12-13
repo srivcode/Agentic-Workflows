@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """PostToolUse: append one line per tool call to vault/logs/<date>.jsonl.
 
-The retro reads these logs to find patterns (repeated failures, slow stories,
-which role touched what). Inputs are summarised, never copied in full.
+The retro (and, in the startup org, the process auditor) reads these logs to find
+repeated failures, slow work and which role touched what. Inputs are summarised,
+never copied in full.
 """
-from _common import VAULT, append_jsonl, now_iso, read_event, today
+from _common import MAIN_ROLE, VAULT, append_jsonl, now_iso, read_event, today
 
 
 def summarise(tool: str, ti: dict) -> str:
@@ -19,7 +20,7 @@ def main() -> None:
     append_jsonl(VAULT / "logs" / f"{today()}.jsonl", {
         "ts": now_iso(),
         "session": ev.get("session_id", "")[:8],
-        "role": ev.get("agent_type") or "scrum-master",
+        "role": ev.get("agent_type") or MAIN_ROLE,
         "tool": tool,
         "target": summarise(tool, ev.get("tool_input") or {}),
     })

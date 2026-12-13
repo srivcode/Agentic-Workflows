@@ -227,7 +227,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "infra-manager|build-engineer|platform-engineer|eng-manager|architect|backend-developer|frontend-developer|analyst-manager|business-analyst|data-analyst|research-manager|market-researcher|tech-researcher|qa-manager|test-engineer|e2e-tester|design-manager|ux-designer|ui-designer|security-manager|appsec-engineer|supply-chain-analyst|audit-manager|compliance-auditor|process-auditor",
+        "matcher": "architecture-manager|planning-architect|review-architect|infra-manager|build-engineer|platform-engineer|eng-manager|architect|backend-developer|frontend-developer|analyst-manager|business-analyst|data-analyst|research-manager|market-researcher|tech-researcher|qa-manager|test-engineer|e2e-tester|design-manager|ux-designer|ui-designer|security-manager|appsec-engineer|supply-chain-analyst|audit-manager|compliance-auditor|process-auditor",
         "hooks": [
           {
             "type": "command",

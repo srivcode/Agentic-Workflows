@@ -1,6 +1,6 @@
 # Agent startup org
 
-A small company of Claude Code agents that works on one product, [fell-and-baste](https://github.com/srivcode/fell-and-baste). A **CEO** agent runs the main session, eight **teams** each have a **manager** that delegates to its own specialists, and **you sit at the top**: you only see decisions that need you and one short digest a day.
+A small company of Claude Code agents that works on one product, [fell-and-baste](https://github.com/srivcode/fell-and-baste). A **CEO** agent runs the main session, nine **teams** each have a **manager** that delegates to its own specialists, and **you sit at the top**: you only see decisions that need you and one short digest a day.
 
 It is built from the [agent team harness](../agent-team-harness/) (same sandbox, hooks, vault and self-improvement loop) with a management layer added.
 
@@ -8,6 +8,7 @@ It is built from the [agent team harness](../agent-team-harness/) (same sandbox,
 flowchart TB
   H((Harshit)) <-->|needs-harshit issues, daily digest, PR merges| CEO[CEO<br/>main session]
   GH[(GitHub issues<br/>fell-and-baste)] -->|triage| CEO
+  CEO --> XM[Architecture manager]
   CEO --> IM[Infra manager]
   CEO --> EM[Engineering manager]
   CEO --> AM[Analyst manager]
@@ -16,6 +17,7 @@ flowchart TB
   CEO --> DM[UI/UX manager]
   CEO --> SM[Security manager]
   CEO --> AU[Audit manager]
+  XM --> X1[planning-architect] & X2[review-architect]
   IM --> I1[build-engineer] & I2[platform-engineer]
   EM --> E1[architect] & E2[backend-developer] & E3[frontend-developer]
   AM --> A1[business-analyst] & A2[data-analyst]
@@ -30,7 +32,8 @@ flowchart TB
 | You get | When |
 |---|---|
 | An issue labelled `needs-harshit` with options and a recommendation | A merge, payments or any spend, customer data, secrets or deploys, a product-direction choice, a high or critical security or compliance finding, or a failure the team could not fix in 2 tries |
-| A pull request on fell-and-baste | Work passed QA (and Security when it touches auth, payments, the Gateway or customer data). You merge; agents never do |
+| A pull request on fell-and-baste | Work passed QA, an architecture review, and Security when it touches auth, payments, the Gateway or customer data. You merge; agents never do |
+| A plan and roadmap in `vault/plans/` | The Architecture team plans any goal bigger than one issue, and once a week |
 | A pinned `digest` issue and `vault/digests/YYYY-MM-DD.md` | Once a day the org worked. Five lines: needs you, ready to merge, done, in progress, spend |
 
 The rules come from your founding interview and live in [vault/charter.md](vault/charter.md), which no agent can edit.
@@ -50,7 +53,7 @@ claude                                             # accept the folder trust pro
 
 ## Use it
 1. Open issues on fell-and-baste for what you want (or just tell the CEO).
-2. In Claude Code say **"triage and go"**. The CEO labels each issue `team:<id>`, makes work items, and starts at most 3 teams.
+2. In Claude Code say **"triage and go"**. The CEO labels each issue `team:<id>`, asks the Architecture team for a plan when the work spans more than one issue, makes work items, and starts at most 3 teams.
 3. Walk away. Check GitHub for `needs-harshit` issues, PRs to merge, and the pinned digest.
 4. Answer a decision by commenting on its issue; next session the CEO reads it and carries on.
 5. Every so often the CEO runs a retro and proposes lessons or org changes. Review them:
@@ -63,7 +66,7 @@ claude                                             # accept the folder trust pro
 ## Cost
 Runs on your Claude plan through Claude Code, so the org itself costs nothing extra. CI is free. The sandbox has no route to `api.anthropic.com` or `api.mollie.com` and the hooks refuse commands that set `ANTHROPIC_API_KEY`, `MOLLIE_API_KEY` or `PAYMENTS=mollie`, so the shop's own agents and payments cannot spend money. Any cost at all becomes a `needs-harshit` decision, tracked in `vault/escalations/spend.md` against the 5 EUR budget.
 
-Usage limits are the real constraint: 25 agents can burn through a plan quickly, so only teams with work start, and never more than 3 at once (`limits.max_active_teams` in `org.json`). Managers and most specialists use `sonnet`; the CEO, architect, AppSec engineer and compliance auditor use `opus`.
+Usage limits are the real constraint: 25 agents can burn through a plan quickly, so only teams with work start, and never more than 3 at once (`limits.max_active_teams` in `org.json`). Managers and most specialists use `sonnet`; the CEO, the three architects, the AppSec engineer and the compliance auditor use `opus`.
 
 ## Change the org
 Everything structural is in [org.json](org.json): teams, managers, members, write lanes, limits. Hooks and tests read it, so a new specialist is one entry there plus one file in `.claude/agents/`. Agents can only propose such changes; you apply them.
@@ -75,13 +78,15 @@ If Claude Code on your machine refuses nested subagents, set `"nesting": false` 
 startup-org/
   CLAUDE.md               org chart, gates, definition of done (every agent reads it)
   org.json                teams, managers, specialists, lanes, limits
-  .claude/agents/         ceo + 8 managers + 17 specialists
+  .claude/agents/         ceo + 9 managers + 19 specialists
   .claude/skills/         triage, run-org, escalate, digest, retro, propose-improvement
   .claude/hooks/          guard_paths, guard_bash, guard_wip, guard_secrets, handoff_gate, session_start, session_wrap, log_activity, capture_failure
   vault/charter.md        your rules (read-only for agents)
   vault/board/items/      work items (WI-NNN.md)
   vault/escalations/      decisions for you, and the spend log
   vault/digests/          daily digests
+  vault/plans/            org plans and the roadmap (Architecture team)
+  vault/reviews/          architecture reviews of branches and ADRs
   vault/<team folders>/   specs, decisions, design, research, analysis, qa, security, audit, infra
   workspace/fell-and-baste/  the product (its own git repo)
   scripts/                install, doctor, apply_proposal

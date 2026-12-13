@@ -10,6 +10,7 @@ description: Turn new GitHub issues on fell-and-baste into work items and assign
 2. For each issue pick the one team that owns the next step (see `org.json`):
    | Issue is about | Team |
    |---|---|
+   | a big goal, roadmap, re-architecture, "how should the system look", a review of the org's plan | `architecture` |
    | build, Docker, CI, running it, environments | `infra` |
    | a feature or bug in code | `analysis` first for a spec, unless the issue already has clear acceptance criteria, then `engineering` |
    | UI, copy, look and feel | `design` |

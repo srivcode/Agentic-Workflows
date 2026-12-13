@@ -19,16 +19,54 @@
   },
   "ceo": {
     "agent": "ceo",
-    "writes": ["vault/board", "vault/escalations", "vault/digests", "vault/retros", "vault/proposals", "vault/learnings/inbox.md"]
+    "writes": [
+      "vault/board",
+      "vault/escalations",
+      "vault/digests",
+      "vault/retros",
+      "vault/proposals",
+      "vault/learnings/inbox.md"
+    ]
   },
   "teams": {
+    "architecture": {
+      "name": "Architecture",
+      "manager": "architecture-manager",
+      "folder": "vault/plans",
+      "members": {
+        "planning-architect": {
+          "writes": [
+            "vault/plans"
+          ],
+          "bash": false
+        },
+        "review-architect": {
+          "writes": [
+            "vault/reviews"
+          ],
+          "bash": true
+        }
+      }
+    },
     "infra": {
       "name": "Infra",
       "manager": "infra-manager",
       "folder": "vault/infra",
       "members": {
-        "build-engineer": {"writes": ["@product", "vault/infra"], "bash": true},
-        "platform-engineer": {"writes": ["@product", "vault/infra"], "bash": true}
+        "build-engineer": {
+          "writes": [
+            "@product",
+            "vault/infra"
+          ],
+          "bash": true
+        },
+        "platform-engineer": {
+          "writes": [
+            "@product",
+            "vault/infra"
+          ],
+          "bash": true
+        }
       }
     },
     "engineering": {
@@ -36,9 +74,25 @@
       "manager": "eng-manager",
       "folder": "vault/decisions",
       "members": {
-        "architect": {"writes": ["vault/decisions", "vault/specs"], "bash": false},
-        "backend-developer": {"writes": ["@product"], "bash": true},
-        "frontend-developer": {"writes": ["@frontend"], "bash": true}
+        "architect": {
+          "writes": [
+            "vault/decisions",
+            "vault/specs"
+          ],
+          "bash": false
+        },
+        "backend-developer": {
+          "writes": [
+            "@product"
+          ],
+          "bash": true
+        },
+        "frontend-developer": {
+          "writes": [
+            "@frontend"
+          ],
+          "bash": true
+        }
       }
     },
     "analysis": {
@@ -46,8 +100,19 @@
       "manager": "analyst-manager",
       "folder": "vault/analysis",
       "members": {
-        "business-analyst": {"writes": ["vault/specs", "vault/analysis"], "bash": false},
-        "data-analyst": {"writes": ["vault/analysis"], "bash": true}
+        "business-analyst": {
+          "writes": [
+            "vault/specs",
+            "vault/analysis"
+          ],
+          "bash": false
+        },
+        "data-analyst": {
+          "writes": [
+            "vault/analysis"
+          ],
+          "bash": true
+        }
       }
     },
     "research": {
@@ -55,8 +120,20 @@
       "manager": "research-manager",
       "folder": "vault/research",
       "members": {
-        "market-researcher": {"writes": ["vault/research"], "bash": false, "web": true},
-        "tech-researcher": {"writes": ["vault/research"], "bash": false, "web": true}
+        "market-researcher": {
+          "writes": [
+            "vault/research"
+          ],
+          "bash": false,
+          "web": true
+        },
+        "tech-researcher": {
+          "writes": [
+            "vault/research"
+          ],
+          "bash": false,
+          "web": true
+        }
       }
     },
     "qa": {
@@ -64,8 +141,20 @@
       "manager": "qa-manager",
       "folder": "vault/qa",
       "members": {
-        "test-engineer": {"writes": ["@tests", "vault/qa"], "bash": true},
-        "e2e-tester": {"writes": ["@tests", "vault/qa"], "bash": true}
+        "test-engineer": {
+          "writes": [
+            "@tests",
+            "vault/qa"
+          ],
+          "bash": true
+        },
+        "e2e-tester": {
+          "writes": [
+            "@tests",
+            "vault/qa"
+          ],
+          "bash": true
+        }
       }
     },
     "design": {
@@ -73,8 +162,19 @@
       "manager": "design-manager",
       "folder": "vault/design",
       "members": {
-        "ux-designer": {"writes": ["vault/design", "vault/specs"], "bash": false},
-        "ui-designer": {"writes": ["vault/design"], "bash": false}
+        "ux-designer": {
+          "writes": [
+            "vault/design",
+            "vault/specs"
+          ],
+          "bash": false
+        },
+        "ui-designer": {
+          "writes": [
+            "vault/design"
+          ],
+          "bash": false
+        }
       }
     },
     "security": {
@@ -82,8 +182,18 @@
       "manager": "security-manager",
       "folder": "vault/security",
       "members": {
-        "appsec-engineer": {"writes": ["vault/security"], "bash": true},
-        "supply-chain-analyst": {"writes": ["vault/security"], "bash": true}
+        "appsec-engineer": {
+          "writes": [
+            "vault/security"
+          ],
+          "bash": true
+        },
+        "supply-chain-analyst": {
+          "writes": [
+            "vault/security"
+          ],
+          "bash": true
+        }
       }
     },
     "audit": {
@@ -91,8 +201,19 @@
       "manager": "audit-manager",
       "folder": "vault/audit",
       "members": {
-        "compliance-auditor": {"writes": ["vault/audit"], "bash": false, "web": true},
-        "process-auditor": {"writes": ["vault/audit"], "bash": true}
+        "compliance-auditor": {
+          "writes": [
+            "vault/audit"
+          ],
+          "bash": false,
+          "web": true
+        },
+        "process-auditor": {
+          "writes": [
+            "vault/audit"
+          ],
+          "bash": true
+        }
       }
     }
   },

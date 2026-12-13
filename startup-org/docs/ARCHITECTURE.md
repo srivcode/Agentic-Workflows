@@ -6,9 +6,9 @@ Three levels, one direction:
 | Level | Agent | Can call | Writes | Talks to |
 |---|---|---|---|---|
 | Founder | Harshit | | GitHub issues, PR merges, `org.json`, charter, lessons | the CEO |
-| CEO | `ceo` (main session, opus) | the 8 managers | `vault/board`, `vault/escalations`, `vault/digests`, `vault/retros`, `vault/proposals` | Harshit and GitHub |
+| CEO | `ceo` (main session, opus) | the 9 managers | `vault/board`, `vault/escalations`, `vault/digests`, `vault/retros`, `vault/proposals` | Harshit and GitHub |
 | Manager | `<team>-manager` (sonnet) | its own specialists | `vault/board`, its team folder, `vault/escalations` | the CEO |
-| Specialist | 17 roles | nobody | its lane from `org.json` | its manager |
+| Specialist | 19 roles | nobody | its lane from `org.json` | its manager |
 
 Claude Code runs the managers as subagents and lets them start their own subagents because `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2` is set in `.claude/settings.json` (nested subagents are off by default since Claude Code 2.1.217). Each manager's `tools: Agent(...)` list names only its team, and `guard_wip.py` checks the same thing on every Agent call.
 
@@ -39,7 +39,9 @@ sequenceDiagram
   C->>G: daily digest issue (pinned)
 ```
 
-Typical feature: Analyst (spec) -> UI/UX (if it has a UI) -> Engineering -> QA -> Security (if auth, payments, Gateway or customer data). Infra, Research and Audit items usually stand alone.
+Typical feature: Analyst (spec) -> UI/UX (if it has a UI) -> Engineering -> QA -> Security (if auth, payments, Gateway or customer data) -> Architecture (review). Infra, Research and Audit items usually stand alone.
+
+The **Architecture team** sits across all of this. Its `planning-architect` turns any goal bigger than one issue into a plan in `vault/plans/` (target architecture, phases, proposed work items per team, order and dependencies) and keeps `vault/plans/roadmap.md`; the CEO creates items from it. Its `review-architect` reviews every branch and ADR before the CEO opens a pull request (`vault/reviews/WI-NNN.md`, verdict `approve`, `approve with notes` or `changes needed`). Engineering's own `architect` keeps designing each item; the Architecture team checks it fits the plan.
 
 ## 3. Gates
 Encoded three times, so one miss is not enough:
@@ -53,7 +55,7 @@ The OS sandbox (bubblewrap or Seatbelt) is under all of this, as in the harness:
 - At most 3 active teams (`guard_wip.py` counts items with `status: in-progress` per team).
 - `maxTurns` on every subagent (30 to 60).
 - A failure gets 2 attempts, then it is an escalation, not a loop.
-- Opus only where judgement matters (CEO, architect, AppSec, compliance).
+- Opus only where judgement matters (CEO, the three architects, AppSec, compliance).
 
 ## 5. Memory and learning
 The vault is shared memory. `log_activity.py` writes one line per tool call to `vault/logs/`, `capture_failure.py` puts failures in the learning inbox, the process auditor checks the org kept its rules, and the CEO's `retro` skill turns all of it into at most 3 lessons and 3 proposals. Harshit applies them with `scripts/apply_proposal.py`, which reruns the contract checks and reverts a change that breaks them.

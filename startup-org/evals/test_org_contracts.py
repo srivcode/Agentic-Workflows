@@ -40,8 +40,8 @@ def test_every_role_has_exactly_one_agent_file():
     assert {p.stem for p in FILES} == set(ROLES)
 
 
-def test_eight_teams_each_with_a_manager_and_specialists():
-    assert set(ORG["teams"]) == {"infra", "engineering", "analysis", "research", "qa", "design", "security", "audit"}
+def test_nine_teams_each_with_a_manager_and_specialists():
+    assert set(ORG["teams"]) == {"architecture", "infra", "engineering", "analysis", "research", "qa", "design", "security", "audit"}
     for team in ORG["teams"].values():
         assert team["manager"].endswith("-manager") and len(team["members"]) >= 2
 

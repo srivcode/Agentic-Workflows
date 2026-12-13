@@ -69,6 +69,11 @@ P = "workspace/fell-and-baste/"
     ("backend-developer", "org.json", False),
     ("backend-developer", ".claude/settings.json", False),
     ("rogue-agent", "vault/board/items/WI-001.md", False),
+    ("planning-architect", "vault/plans/PLAN-001-launch.md", True),
+    ("planning-architect", "vault/board/items/WI-009.md", False),       # the CEO makes items from the plan
+    ("review-architect", "vault/reviews/WI-001.md", True),
+    ("review-architect", P + "src/main/java/fb/Api.java", False),       # reviewers never fix
+    ("architecture-manager", "vault/plans/roadmap.md", True),
 ])
 def test_write_lanes(org, role, rel, ok):
     ev = {"tool_name": "Write", "tool_input": {"file_path": str(org / rel), "content": "x"}}
@@ -143,6 +148,9 @@ def test_managers_stay_in_their_team(org):
     assert denied(call(org, "eng-manager", "qa-manager"))
     assert denied(call(org, "backend-developer", "test-engineer"))
     assert denied(call(org, None, "general-purpose"))
+    assert not denied(call(org, None, "architecture-manager"))
+    assert not denied(call(org, "architecture-manager", "review-architect"))
+    assert denied(call(org, "architecture-manager", "architect"))       # Engineering's architect is not theirs
 
 
 def test_at_most_three_active_teams(org):

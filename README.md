@@ -4,7 +4,7 @@ Three things that work together to ship Java 21 services with AI in the loop:
 
 1. **[Agent team harness](agent-team-harness/)**: a seven-role Scrum team for Claude Code that plans, designs, builds and tests software **on its own inside a sandbox folder** on your machine. It keeps a second-brain vault, improves itself after every sprint (you approve each change), and interviews every new user to learn their style.
 2. **SDLC and CI/CD pipeline**: GitHub Actions workflows for build, security, release and environment promotion, with Claude in review and triage. The team's pull requests land here.
-3. **[Agent startup org](startup-org/)**: the harness grown into a small company for one product, [fell-and-baste](https://github.com/srivcode/fell-and-baste). A CEO agent, eight teams (Infra, Engineering, Analyst, Research, QA, UI/UX, Security, Auditing), each with a manager that delegates to its own specialists. Work comes in as GitHub issues; you see only `needs-harshit` decisions and a daily digest. See [startup-org/README.md](startup-org/README.md).
+3. **[Agent startup org](startup-org/)**: the harness grown into a small company for one product, [fell-and-baste](https://github.com/srivcode/fell-and-baste). A CEO agent, nine teams (Architecture, Infra, Engineering, Analyst, Research, QA, UI/UX, Security, Auditing), each with a manager that delegates to its own specialists. Work comes in as GitHub issues; you see only `needs-harshit` decisions and a daily digest. See [startup-org/README.md](startup-org/README.md).
 
 ```mermaid
 flowchart LR

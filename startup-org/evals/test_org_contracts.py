@@ -115,3 +115,15 @@ def test_charter_keeps_harshits_gates():
     charter = (ROOT / "vault" / "charter.md").read_text().lower()
     for words in ("merg", "payments", "5 eur", "secrets", "needs-harshit", "digest", "2 tries"):
         assert words in charter
+
+
+def test_skills_and_hooks_name_the_product_from_org_json():
+    """Skills are prose, so they spell the repo out; it must be the one in org.json."""
+    repo = ORG["product"]["repo"]
+    for skill in (ROOT / ".claude" / "skills").glob("*/SKILL.md"):
+        for found in re.findall(r"--repo\s+([\w.-]+/[\w.-]+)", skill.read_text()):
+            assert found == repo, f"{skill.parent.name} names {found}, org.json says {repo}"
+    import _common
+    assert _common.MAIN_ROLE == ORG["ceo"]["agent"]
+    settings = json.loads((ROOT / ".claude" / "settings.json").read_text())
+    assert settings["agent"] == _common.MAIN_ROLE

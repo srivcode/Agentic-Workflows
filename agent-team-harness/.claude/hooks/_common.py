@@ -12,6 +12,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+# The main session's role name, used when a hook event has no agent_type.
+MAIN_ROLE = "scrum-master"
+
 PROJECT_DIR = Path(os.environ.get("CLAUDE_PROJECT_DIR", Path(__file__).resolve().parents[2])).resolve()
 WORKSPACE = PROJECT_DIR / "workspace"
 VAULT = PROJECT_DIR / "vault"

@@ -55,7 +55,7 @@ claude                                             # accept the folder trust pro
 1. Open issues on fell-and-baste for what you want (or just tell the CEO).
 2. In Claude Code say **"triage and go"**. The CEO labels each issue `team:<id>`, asks the Architecture team for a plan when the work spans more than one issue, makes work items, and starts at most 3 teams.
 3. Walk away. Check GitHub for `needs-harshit` issues, PRs to merge, and the pinned digest.
-4. Answer a decision by commenting on its issue; next session the CEO reads it and carries on.
+4. Answer a decision by commenting on its issue. At the start of the next session the CEO reads your answer, closes the issue and carries on. Unanswered decisions stay on line 1 of the digest; you never get a second issue for the same one.
 5. Every so often the CEO runs a retro and proposes lessons or org changes. Review them:
    ```bash
    python3 scripts/apply_proposal.py --list
@@ -69,7 +69,7 @@ Runs on your Claude plan through Claude Code, so the org itself costs nothing ex
 Usage limits are the real constraint: 25 agents can burn through a plan quickly, so only teams with work start, and never more than 3 at once (`limits.max_active_teams` in `org.json`). Managers and most specialists use `sonnet`; the CEO, the three architects, the AppSec engineer and the compliance auditor use `opus`.
 
 ## Change the org
-Everything structural is in [org.json](org.json): teams, managers, members, write lanes, limits. Hooks and tests read it, so a new specialist is one entry there plus one file in `.claude/agents/`. Agents can only propose such changes; you apply them.
+Everything structural is in [org.json](org.json): teams, managers, members, write lanes, limits. Hooks and tests read it. To add a specialist, run `python3 scripts/new_role.py <team> <name> --writes vault/<folder>`, fill in the agent file, and run the tests: the contract checks list every place that still needs the new role. Agents can only propose such changes; you apply them.
 
 If Claude Code on your machine refuses nested subagents, set `"nesting": false` under `limits` in `org.json`. Managers then return a plan and the CEO calls the specialists itself.
 
@@ -89,7 +89,7 @@ startup-org/
   vault/reviews/          architecture reviews of branches and ADRs
   vault/<team folders>/   specs, decisions, design, research, analysis, qa, security, audit, infra
   workspace/fell-and-baste/  the product (its own git repo)
-  scripts/                install, doctor, apply_proposal
+  scripts/                install, doctor, apply_proposal, new_role
   tests/ evals/           hook tests and contract checks (free, run in CI)
 ```
 

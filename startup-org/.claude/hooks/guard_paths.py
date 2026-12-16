@@ -44,7 +44,7 @@ def main() -> None:
         deny(f"Write outside the sandbox is blocked: {path}. Agents write only in workspace/ and vault/. "
              "To change the org itself (agents, hooks, org.json), write a proposal in vault/proposals/.")
     if is_inside(path, PROTECTED):
-        deny(f"{path.name} is changed only by Harshit (through scripts/apply_proposal.py).")
+        deny(f"{path.name} is changed only by the owner (through scripts/apply_proposal.py).")
     if is_inside(path, [INBOX]):
         return  # everyone may note a surprise
     spec = roles(org).get(role)

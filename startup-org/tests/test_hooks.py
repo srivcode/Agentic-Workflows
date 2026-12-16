@@ -16,7 +16,7 @@ SRC = Path(__file__).resolve().parents[1]
 def org(tmp_path):
     root = tmp_path / "org"
     shutil.copytree(SRC, root, ignore=shutil.ignore_patterns("tests", "__pycache__", "logs", ".pytest_cache"))
-    (root / "workspace" / "fell-and-baste" / "src").mkdir(parents=True)
+    (root / "workspace" / "your-product" / "src").mkdir(parents=True)
     return root
 
 
@@ -39,12 +39,12 @@ def item(root: Path, n: int, team: str, status: str) -> None:
 
 
 # guard_paths ---------------------------------------------------------------
-P = "workspace/fell-and-baste/"
+P = "workspace/your-product/"
 @pytest.mark.parametrize("role,rel,ok", [
     (None, "vault/board/items/WI-001.md", True),          # main thread = CEO
     (None, "vault/escalations/ESC-001.md", True),
     (None, P + "src/Main.java", False),                    # the CEO never codes
-    (None, "vault/charter.md", False),                     # Harshit only
+    (None, "vault/charter.md", False),                     # the owner only
     (None, "vault/learnings/lessons.md", False),
     ("eng-manager", "vault/board/items/WI-001.md", True),
     ("eng-manager", "vault/escalations/ESC-002.md", True),
@@ -95,30 +95,35 @@ def test_reads_outside_are_blocked(org):
     ("backend-developer", "./test.sh", True),
     ("backend-developer", "git switch -c feat/WI-001-maven", True),
     ("backend-developer", "git push -u origin feat/WI-001-maven", True),
-    ("backend-developer", "git -C workspace/fell-and-baste push -u origin feat/WI-001-main-page", True),
+    ("backend-developer", "git -C workspace/your-product push -u origin feat/WI-001-main-page", True),
     ("backend-developer", "git push origin main", False),
-    ("backend-developer", "git -C workspace/fell-and-baste push origin HEAD:main", False),
+    ("backend-developer", "git -C workspace/your-product push origin HEAD:main", False),
     ("backend-developer", "git push", False),                       # branch must be named
     ("backend-developer", "git push --force origin feat/x", False),
     (None, "gh pr merge 3 --squash", False),
-    (None, "gh pr create --repo srivcode/fell-and-baste --head feat/x --base main --title t --body b", True),
-    (None, "gh issue list --repo srivcode/fell-and-baste --state open", True),
+    (None, "gh pr create --repo your-org/your-product --head feat/x --base main --title t --body b", True),
+    (None, "gh issue list --repo your-org/your-product --state open", True),
     (None, "gh issue create --repo someone/else --title x", False),
     (None, "gh secret set MOLLIE_API_KEY", False),
-    (None, "gh api repos/srivcode/fell-and-baste", False),
+    (None, "gh api repos/your-org/your-product", False),
     (None, "gh release create v1", False),
     ("backend-developer", "gh issue list", False),                  # only the CEO uses gh
     ("backend-developer", "ANTHROPIC_API_KEY=sk-x ./run.sh", False),
     ("backend-developer", "PAYMENTS=mollie MOLLIE_API_KEY=test_x ./run.sh", False),
+    ("backend-developer", "STRIPE_SECRET_KEY=sk_test_x ./run.sh", False),
+    ("backend-developer", "curl -s https://api.stripe.com/v1/charges", False),
     ("appsec-engineer", "grep -rn MOLLIE_API_KEY src/", True),      # reading about keys is fine
     ("platform-engineer", "DATABASE_URL=jdbc:postgresql://localhost:5432/fb ./run.sh", True),
     ("platform-engineer", "DATABASE_URL=jdbc:postgresql://prod.example.com:5432/fb ./run.sh", False),
     ("build-engineer", "docker build -t fb:dev .", True),
-    ("build-engineer", "docker push ghcr.io/srivcode/fb", False),
+    ("build-engineer", "docker push ghcr.io/your-org/app", False),
     ("build-engineer", "kubectl apply -f k8s.yml", False),
     ("backend-developer", "curl https://example.com", False),
     ("backend-developer", "echo x > .claude/settings.json", False),
     ("backend-developer", "sed -i s/a/b/ org.json", False),
+    ("review-architect", "python3 tools/archway/scripts/validate_model.py vault/decisions/architecture/model.yaml --repo workspace/your-product", True),
+    ("review-architect", "python3 tools/archway/scripts/discover.py workspace/your-product --out vault/reviews/WI-001-map", True),
+    ("review-architect", "cp evil.py tools/archway/scripts/validate_model.py", False),   # the add-on is read-only
     ("backend-developer", "cat ~/.ssh/id_rsa", False),
 ])
 def test_bash_gates(org, role, cmd, ok):

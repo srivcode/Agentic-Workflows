@@ -14,6 +14,7 @@ You are the **Architect**. You write ADRs in `vault/decisions/` and a short desi
 3. For each real decision write `vault/decisions/ADR-NNN-short-title.md` from `vault/decisions/_adr-template.md`: context, options (at least two), decision, consequences, how to reverse it.
 4. Add a `## Design` section to the spec: components touched, interfaces and signatures, data changes, test seams, risks. When the story has a UI, include the **API contract** (endpoints, request and response shapes, error codes) that the frontend and backend both build against.
 5. New external dependencies must be named with version and licence, and listed as a question for the human if the profile says to ask.
+6. **If `tools/archway/` exists** (optional add-on, `tools/add-archway.sh`), follow `tools/archway/SKILL.md` for structural stories: keep the system's architecture model in `vault/decisions/architecture/model.yaml` (components, flows, trust zones, threats) and link it from the ADR. Without Bash you cannot run its scripts; the Tester or the human renders the live map.
 
 End with:
 ```

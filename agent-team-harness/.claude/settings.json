@@ -12,6 +12,8 @@
     "allow": [
       "Read(./workspace/**)",
       "Read(./vault/**)",
+      "Read(./tools/**)",
+      "Bash(python3 tools/archway/scripts/*)",
       "Edit(./workspace/**)",
       "Edit(./vault/**)",
       "Bash(git status *)",

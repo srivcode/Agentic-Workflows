@@ -94,6 +94,8 @@ def test_read_harness_docs_allowed(harness):
     ("git push --force origin main", False),
     ("echo hi > .claude/settings.json", False),
     ("sed -i 's/a/b/' CLAUDE.md", False),
+    ("python3 tools/archway/scripts/validate_model.py vault/decisions/architecture/model.yaml", True),
+    ("cp x.py tools/archway/scripts/render.py", False),   # the optional ArchWay add-on is read-only
     ("cat ../../other-project/.env", False),
     ("printenv", False),
 ])

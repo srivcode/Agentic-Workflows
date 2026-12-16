@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stop: before the CEO stops on a day with work, make sure the daily digest exists.
 
-Harshit sees the org through the digest and through escalation issues only, so
+The owner sees the org through the digest and through escalation issues only, so
 a working day without a digest is invisible to him. Asks once.
 """
 import json

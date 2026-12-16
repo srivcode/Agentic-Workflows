@@ -1,6 +1,6 @@
 # SDLC & CI/CD workflow
 
-> **Where this applies.** Agentic-Workflows itself holds no application code (only the agent harness and the startup org), so here the build, image and deploy jobs detect no `pom.xml` or `Dockerfile` and skip. The pipeline is a template: copy `.github/` into a product repo such as fell-and-baste to use it there.
+> **Where this applies.** Agentic-Workflows itself holds no application code (only the agent harness and the startup org), so here the build, image and deploy jobs detect no `pom.xml` or `Dockerfile` and skip. The pipeline is a template: copy `.github/` into your product repo to use it there.
 
 Trunk-based development for a Java 21 (Maven) service, with GitHub Actions
 doing build, security, release and environment promotion, and Claude assisting at review and triage.

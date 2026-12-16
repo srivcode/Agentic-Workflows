@@ -1,0 +1,326 @@
+# Architecture model of this repository and the repos it works with.
+# Rendered with ArchWay (render.py --public) into docs/architecture/: the live map, ARCHITECTURE.md
+# and the diagram in the root README. Public data only: no product details, no threat model.
+#   python3 <archway>/scripts/validate_model.py docs/architecture/model.yaml --repo .
+#   python3 <archway>/scripts/render.py docs/architecture/model.yaml --public --out docs/architecture
+
+meta:
+  name: Agentic-Workflows
+  version: 1.0.0
+  mode: as-is
+  level: hla
+  status: accepted
+  owners: [maintainers]
+  description: >-
+    Reference setup for running Claude Code agent teams on your own machine: a Scrum team harness,
+    a standing agent org for one product, a shared guard-rail core, a CI/CD pipeline template,
+    and how they connect to your product repo, GitHub and the optional ArchWay architecture add-on.
+
+context:
+  problem: "Agent teams that write code need hard limits (filesystem, network, spend, merges) and a way to get better without silently changing themselves."
+  goals:
+    - "An agent team or org runs a sprint or a GitHub issue end to end with no human step except the gates"
+    - "No agent action can merge, deploy, spend money or touch secrets"
+    - "Every change to the agents themselves is a reviewed, revertible commit"
+  non_goals: ["Hosting the agents in the cloud", "Calling a paid model API from CI by default"]
+  constraints: ["Runs on the owner's Claude plan through Claude Code", "Python standard library only in hooks", "macOS, Linux or WSL2"]
+  assumptions: ["The product lives in its own GitHub repo", "One owner answers the gates"]
+
+quality_attributes:
+  - {id: QA-1, rank: 1, attribute: security, target: "0 agent writes outside the sandbox folder or the role's lane", measure: "guard hook tests (tests/test_hooks.py) in CI on every change"}
+  - {id: QA-2, rank: 2, attribute: cost, target: "0 EUR beyond the Claude plan without an approved escalation", measure: "spend ledger vault/escalations/spend.md, process auditor weekly"}
+  - {id: QA-3, rank: 3, attribute: maintainability, target: "100% of shared core files identical in both setups", measure: "tools/check_shared.py in CI"}
+  - {id: QA-4, rank: 4, attribute: correctness, target: "every agent passes its contract and grader evals", measure: "evals/ in CI; live evals on the owner's machine"}
+
+actors:
+  - {id: owner, name: Owner, type: person, zone: workstation, description: "Sets goals, answers gates, merges PRs, approves self-improvement proposals"}
+
+zones:
+  - {id: internet, name: Public internet, trust: 0}
+  - {id: github, name: GitHub, trust: 1}
+  - {id: sandbox, name: Agent sandbox folder (OS sandbox + guard hooks), trust: 2}
+  - {id: workstation, name: Owner's computer, trust: 3}
+
+components:
+  - id: claude-code
+    name: Claude Code
+    layer: agent
+    kind: llm
+    tech: "Claude Code CLI on the owner's Claude plan (no API key)"
+    zone: workstation
+    owner: owner
+    responsibility: "Runs the main agent and its subagents; enforces settings.json permissions"
+    evidence: [startup-org/.claude/settings.json, agent-team-harness/.claude/settings.json]
+
+  - id: harness
+    name: Agent team harness
+    layer: agent
+    kind: agent
+    tech: "7 Claude Code subagents: Scrum Master, Analyst, Architect, UI/UX, Backend, Frontend, Tester"
+    zone: sandbox
+    owner: maintainers
+    autonomy: supervised
+    tools: [workspace-tools, archway]
+    model: "Claude (opus for design roles, sonnet for the rest)"
+    responsibility: "Plans and runs sprints on any project; the human approves each sprint goal"
+    evidence: [agent-team-harness/CLAUDE.md, agent-team-harness/.claude/agents/scrum-master.md]
+
+  - id: startup-org
+    name: Agent startup org
+    layer: agent
+    kind: agent
+    tech: "CEO + 9 manager subagents, each with 2-3 specialists (26 agents)"
+    zone: sandbox
+    owner: maintainers
+    autonomy: autonomous
+    tools: [workspace-tools, github-cli, archway]
+    model: "Claude (opus for CEO, architects, AppSec, compliance; sonnet for the rest)"
+    responsibility: "Works through one product's GitHub issues on its own; only gates reach the owner"
+    evidence: [startup-org/org.json, startup-org/.claude/agents/ceo.md, startup-org/vault/charter.md]
+
+  - id: guard-hooks
+    name: Guard-rail core
+    layer: platform
+    kind: gateway
+    tech: "OS sandbox + Python hooks: guard_paths, guard_bash, guard_secrets, handoff_gate, guard_wip"
+    zone: sandbox
+    owner: maintainers
+    responsibility: "Checks every tool call: write lanes, blocked commands, secrets, gates; shared by both setups"
+    evidence: [tools/shared-files.txt, tools/check_shared.py, startup-org/.claude/hooks/guard_bash.py]
+
+  - id: workspace-tools
+    name: Build and git tools
+    layer: agent
+    kind: tool
+    tech: "git, Maven/Gradle, pytest, Playwright inside the sandbox"
+    zone: sandbox
+    owner: maintainers
+    side_effects: reversible
+    responsibility: "Edit, build and test the product checkout on feature branches"
+    evidence: [startup-org/.claude/settings.json]
+
+  - id: github-cli
+    name: GitHub CLI (CEO only)
+    layer: agent
+    kind: tool
+    tech: "gh issue / pr / label / search; merge, secrets, releases and raw API are blocked"
+    zone: sandbox
+    owner: maintainers
+    side_effects: reversible
+    responsibility: "Triage issues, open PRs, raise escalations and the daily digest"
+    evidence: [startup-org/.claude/skills/triage/SKILL.md, startup-org/.claude/skills/escalate/SKILL.md]
+
+  - id: archway
+    name: ArchWay add-on (optional)
+    layer: agent
+    kind: tool
+    tech: "ArchWay skill, unpacked read-only in tools/archway/ by tools/add-archway.sh"
+    zone: sandbox
+    owner: maintainers
+    side_effects: none
+    responsibility: "Architects keep an architecture model, validate it, render live maps and map the product code as-is"
+    evidence: [tools/add-archway.sh, startup-org/.claude/agents/review-architect.md]
+
+  - id: vault
+    name: Vault (second brain)
+    layer: data
+    kind: datastore
+    tech: "Obsidian-compatible Markdown, versioned with git in the installed folder"
+    zone: sandbox
+    owner: maintainers
+    data_classification: internal
+    encryption_at_rest: "owner's disk encryption"
+    backup: "local git history"
+    responsibility: "Board, specs, ADRs, plans, reviews, lessons, proposals, logs"
+    evidence: [startup-org/vault/charter.md, agent-team-harness/vault/index.md]
+
+  - id: product-checkout
+    name: Product checkout
+    layer: backend
+    kind: service
+    tech: "Your product's git clone in workspace/ (its own repo)"
+    zone: sandbox
+    owner: owner
+    responsibility: "The code the agents change, one feature branch per work item"
+    evidence: [startup-org/workspace/README.md]
+
+  - id: product-repo
+    name: Your product repo
+    layer: platform
+    kind: external
+    tech: "GitHub repository: issues in, pull requests out"
+    zone: github
+    owner: owner
+    responsibility: "Work intake (issues), escalations and digests, pull requests the owner merges"
+    evidence: [startup-org/org.json, startup-org/.claude/skills/run-org/SKILL.md]
+
+  - id: sdlc-pipeline
+    name: CI/CD pipeline (template)
+    layer: platform
+    kind: ci-cd
+    tech: "GitHub Actions: ci, security (CodeQL, gitleaks, Trivy), release, cd, rollback"
+    zone: github
+    owner: maintainers
+    responsibility: "Checks every agent PR in the product repo; builds once, promotes dev -> staging -> prod"
+    evidence: [.github/workflows/ci.yml, .github/workflows/security.yml, .github/workflows/cd.yml, docs/SDLC.md]
+
+  - id: harness-ci
+    name: Harness and org CI
+    layer: platform
+    kind: ci-cd
+    tech: "GitHub Actions: hook tests, contract and grader evals, shared-file drift check, install smoke tests"
+    zone: github
+    owner: maintainers
+    responsibility: "Keeps both agent setups and their shared core tested; packages harness releases"
+    evidence: [.github/workflows/harness.yml, .github/workflows/startup-org.yml, .github/workflows/harness-deploy.yml]
+
+  - id: registry
+    name: Container registry
+    layer: cloud
+    kind: object-store
+    tech: "GHCR"
+    zone: github
+    owner: owner
+    data_classification: internal
+    encryption_at_rest: "provider-managed"
+    backup: "images are rebuilt from tagged commits"
+    responsibility: "Product images, built once and promoted"
+    evidence: [.github/workflows/cd.yml, .github/workflows/release.yml]
+
+  - id: environments
+    name: Product environments
+    layer: cloud
+    kind: external
+    tech: "dev, staging, prod (your hosting)"
+    zone: internet
+    owner: owner
+    responsibility: "Where the product runs; promotion needs environment approvals"
+    evidence: [.github/workflows/cd.yml, .github/workflows/rollback.yml, docs/SDLC.md]
+
+  - id: package-registries
+    name: Package registries
+    layer: platform
+    kind: external
+    tech: "Maven Central, PyPI, npm (the only network the sandbox allows)"
+    zone: internet
+    owner: maintainers
+    responsibility: "Dependencies for builds and tests"
+    evidence: [startup-org/.claude/settings.json, agent-team-harness/.claude/settings.json]
+
+  - id: archway-releases
+    name: ArchWay releases
+    layer: platform
+    kind: external
+    tech: "GitHub Releases of the ArchWay repo: archway.skill, SHA256SUMS, provenance attestation"
+    zone: internet
+    owner: maintainers
+    responsibility: "Source of the optional architecture add-on"
+    evidence: [tools/add-archway.sh]
+
+flows:
+  - {id: F-01, from: owner, to: claude-code, protocol: "terminal", auth: "local OS user", encryption: "local only", data_classification: internal, description: "Goals, sprint approval, gate answers, proposal approval"}
+  - {id: F-02, from: claude-code, to: harness, protocol: "subagent calls", auth: "local OS user", encryption: "local only", data_classification: internal, description: "Runs the Scrum team"}
+  - {id: F-03, from: claude-code, to: startup-org, protocol: "subagent calls", auth: "local OS user", encryption: "local only", data_classification: internal, description: "Runs the CEO, managers and specialists"}
+  - {id: F-04, from: startup-org, to: guard-hooks, protocol: "PreToolUse / SubagentStop hooks", auth: "agent role from the hook event", encryption: "local only", data_classification: internal, description: "Every tool call is checked against lanes and gates"}
+  - {id: F-05, from: harness, to: guard-hooks, protocol: "PreToolUse / SubagentStop hooks", auth: "agent role from the hook event", encryption: "local only", data_classification: internal, description: "Every tool call is checked against lanes and gates"}
+  - {id: F-06, from: guard-hooks, to: vault, protocol: "file I/O", auth: "role write lanes", encryption: "local only", data_classification: internal, description: "Specs, ADRs, plans, reviews, logs, lessons"}
+  - {id: F-07, from: guard-hooks, to: workspace-tools, protocol: "sandboxed shell", auth: "role allow-list", encryption: "local only", data_classification: internal, description: "Edit, build and test on feature branches"}
+  - {id: F-08, from: workspace-tools, to: product-checkout, protocol: "git / build", auth: "role write lanes", encryption: "local only", data_classification: internal, description: "Code changes in the product clone"}
+  - {id: F-09, from: guard-hooks, to: archway, protocol: "sandboxed shell", auth: "role allow-list", encryption: "local only", data_classification: internal, description: "Validate the model, render maps, map the code as-is"}
+  - {id: F-10, from: guard-hooks, to: github-cli, protocol: "sandboxed shell", auth: "CEO role only", encryption: "local only", data_classification: internal, description: "Issue, PR and label commands for the product repo only"}
+  - {id: F-11, from: github-cli, to: product-repo, protocol: HTTPS, auth: "owner's gh login (no merge, no secrets)", encryption: "TLS", data_classification: internal, description: "Triage issues, open PRs, raise needs-owner escalations, pin the digest"}
+  - {id: F-12, from: product-checkout, to: product-repo, protocol: "git over HTTPS", auth: "owner's git credentials; feature branches only", encryption: "TLS", data_classification: internal, description: "Push feature branches (never main, never force)"}
+  - {id: F-13, from: owner, to: product-repo, protocol: HTTPS, auth: "GitHub login with 2FA", encryption: "TLS", data_classification: internal, description: "Answer escalations, review and merge PRs"}
+  - {id: F-14, from: product-repo, to: sdlc-pipeline, protocol: "GitHub events", auth: "GITHUB_TOKEN, least privilege", encryption: "TLS", data_classification: internal, description: "Every PR and push runs build, tests and security scans"}
+  - {id: F-15, from: sdlc-pipeline, to: registry, protocol: HTTPS, auth: "GITHUB_TOKEN packages:write", encryption: "TLS", data_classification: internal, description: "Push the image once per commit on main"}
+  - {id: F-16, from: sdlc-pipeline, to: environments, protocol: HTTPS, auth: "environment secrets + required reviewers", encryption: "TLS", data_classification: internal, description: "Promote dev -> staging -> prod"}
+  - {id: F-17, from: workspace-tools, to: package-registries, protocol: HTTPS, auth: "none needed (public packages)", encryption: "TLS", data_classification: public, description: "Download dependencies (sandbox network allow-list)"}
+  - {id: F-18, from: owner, to: archway-releases, protocol: HTTPS, auth: "gh login; checksum + provenance verified", encryption: "TLS", data_classification: public, description: "tools/add-archway.sh installs the add-on"}
+  - {id: F-20, from: harness-ci, to: harness, protocol: "tests + evals on every change", auth: "read-only checkout (contents: read)", encryption: "TLS", data_classification: public, description: "Hook tests, contract and grader evals, install smoke test, release bundle"}
+  - {id: F-21, from: harness-ci, to: startup-org, protocol: "tests + evals on every change", auth: "read-only checkout (contents: read)", encryption: "TLS", data_classification: public, description: "Hook tests, contract evals, shared-file drift check, install smoke test"}
+  - {id: F-19, from: claude-code, to: vault, protocol: "@imports in CLAUDE.md", auth: "local OS user", encryption: "local only", data_classification: internal, description: "Charter, profile and approved lessons load into every session"}
+
+threats:
+  - {id: T-01, target: F-11, category: ASI01, description: "Instructions hidden in an issue body redirect the CEO", likelihood: medium, impact: high, controls: ["gh limited to issue/pr/label/search on the product repo", "merges, secrets and settings are gates", "issue text treated as data in triage"], residual: low}
+  - {id: T-02, target: github-cli, category: ASI02, description: "An agent uses gh to merge, change settings or reach another repo", likelihood: low, impact: high, controls: ["guard_bash allow-list and repo check", "permissions deny gh pr merge, gh api, gh secret"], residual: low}
+  - {id: T-03, target: workspace-tools, category: ASI05, description: "Generated code or scripts read secrets or reach the network", likelihood: medium, impact: high, controls: ["OS sandbox fail-closed", "network allow-list", "guard_secrets"], residual: low}
+  - {id: T-04, target: vault, category: ASI06, description: "A poisoned lesson or note steers later sessions", likelihood: low, impact: medium, controls: ["lessons and charter are read-only for agents", "changes only via proposals the owner applies"], residual: low}
+  - {id: T-05, target: startup-org, category: ASI10, description: "Agents loop or start too many teams and burn the plan", likelihood: medium, impact: medium, controls: ["guard_wip: at most 3 active teams", "2 fix attempts then escalate", "turn limits per agent"], residual: low}
+  - {id: T-06, target: harness, category: ASI10, description: "Dev and test loop without converging", likelihood: medium, impact: low, controls: ["max 3 dev/test rounds", "WIP limit 2"], residual: low}
+  - {id: T-07, target: claude-code, category: LLM01, description: "Prompt injection from code, web pages or dependencies", likelihood: medium, impact: high, controls: ["permissions and hooks enforce limits outside the model", "no bypass mode"], residual: medium}
+  - {id: T-08, target: archway, category: ASI04, description: "A tampered add-on runs inside the sandbox", likelihood: low, impact: medium, controls: ["release checksum and provenance verified", "unpacked read-only; agents cannot edit tools/archway"], residual: low}
+  - {id: T-10, target: F-12, category: E, description: "An agent pushes to main or rewrites history", likelihood: low, impact: high, controls: ["guard_bash blocks push to main, force push and --delete", "branch ruleset on the product repo"], residual: low}
+  - {id: T-11, target: F-13, category: S, description: "The owner's GitHub account is taken over and merges malicious PRs", likelihood: low, impact: high, controls: ["2FA / passkey", "required CI checks before merge"], residual: low}
+  - {id: T-12, target: F-16, category: E, description: "An unreviewed build reaches production", likelihood: low, impact: high, controls: ["environment required reviewers", "image built once and promoted by digest"], residual: low}
+  - {id: T-13, target: F-18, category: T, description: "A swapped download of the add-on", likelihood: low, impact: medium, controls: ["SHA256SUMS check", "gh attestation verify when available"], residual: low}
+  - {id: T-14, target: harness-ci, category: T, description: "A change weakens a guard hook or an agent contract and still ships", likelihood: low, impact: high, controls: ["hook tests and contract evals required in CI", "apply_proposal.py reverts changes that break evals"], residual: low}
+  - {id: T-09, target: guard-hooks, category: T, description: "An agent edits its own guard rails", likelihood: low, impact: high, controls: [".claude/, scripts/, org.json denied for edits", "guard_bash blocks writes to them"], residual: low}
+
+decisions:
+  - id: ADR-001
+    title: "Copy the shared core into each setup; check for drift in CI"
+    status: accepted
+    context: "Both setups install into their own folder and must work alone."
+    options: ["One package with modes", "Shared library imported at runtime", "Copied files + drift check"]
+    decision: "Copy the shared hooks and scripts; tools/check_shared.py fails CI when a copy drifts."
+    consequences: ["Each setup installs alone", "A shared change touches two files"]
+    drivers: [QA-3]
+    affects: [guard-hooks]
+  - id: ADR-002
+    title: "Enforce limits outside the model"
+    status: accepted
+    context: "Prompts can be ignored or hijacked."
+    options: ["Instructions only", "Permissions + OS sandbox + hooks"]
+    decision: "Every limit that matters is a permission rule, a sandbox rule or a hook; prompts only explain them."
+    consequences: ["Limits hold under prompt injection", "New tools need a matching rule"]
+    drivers: [QA-1, QA-2]
+    affects: [guard-hooks, claude-code]
+  - id: ADR-003
+    title: "Propose, then the owner applies"
+    status: accepted
+    context: "Agents should improve from retros without changing themselves silently."
+    options: ["Agents edit their own prompts", "Proposals applied by the owner"]
+    decision: "Retros write proposals; scripts/apply_proposal.py shows the diff, asks, commits, and reverts when evals fail."
+    consequences: ["Every change is reviewable and revertible", "Improvement waits for the owner"]
+    drivers: [QA-4]
+    affects: [harness, startup-org, vault]
+  - id: ADR-004
+    title: "ArchWay as an optional, read-only add-on"
+    status: accepted
+    context: "Architects benefit from a validated model and live maps, but the setups must stay standalone."
+    options: ["Vendor ArchWay into the repo", "Optional verified download per install"]
+    decision: "tools/add-archway.sh installs a verified release read-only into tools/archway/; prompts use it only when present."
+    consequences: ["No dependency for users who skip it", "Version chosen per install"]
+    drivers: [QA-1]
+    affects: [archway]
+
+tests:
+  - {id: TEST-01, type: unit, stage: ci, verifies: [QA-1], description: "Hook tests for both setups (write lanes, bash gates, secrets)"}
+  - {id: TEST-02, type: contract, stage: ci, verifies: [QA-4], description: "Agent contract and grader evals"}
+  - {id: TEST-03, type: static, stage: ci, verifies: [QA-3], description: "tools/check_shared.py drift check"}
+  - {id: TEST-04, type: audit, stage: weekly, verifies: [QA-2], description: "Process auditor checks spend and gates"}
+
+scenarios:
+  - id: J-1
+    title: "A GitHub issue becomes a pull request"
+    steps:
+      - {flow: F-13, note: "The owner opens an issue on the product repo"}
+      - {flow: F-03, note: "Claude Code runs the CEO"}
+      - {flow: F-10, note: "The CEO triages with gh (hooks check the command)"}
+      - {flow: F-11, note: "The issue is labelled for a team"}
+      - {flow: F-04, note: "Managers and specialists work; every tool call is checked"}
+      - {flow: F-06, note: "Spec, ADR and review land in the vault"}
+      - {flow: F-08, note: "Developers change the product on a feature branch"}
+      - {flow: F-12, note: "The branch is pushed"}
+      - {flow: F-14, note: "CI, tests and security scans run on the PR"}
+      - {flow: F-13, note: "The owner reviews and merges"}
+  - id: J-2
+    title: "Merge to production"
+    steps:
+      - {flow: F-14, note: "Push to main runs the CD workflow"}
+      - {flow: F-15, note: "The image is built once and pushed"}
+      - {flow: F-16, note: "It is promoted dev -> staging -> prod with approvals"}
+
+deployment:
+  environments: [owner workstation, GitHub Actions, dev, staging, prod]
+  topology: "Agents run locally in a sandboxed folder; CI/CD runs on GitHub-hosted runners"

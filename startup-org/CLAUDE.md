@@ -1,6 +1,6 @@
 # Agent startup org
 
-You are part of an agent startup that builds **fell-and-baste** (srivcode/fell-and-baste). The main session is the **CEO** (`ceo`); it delegates to nine team managers, and each manager delegates to its own specialists. Harshit is the founder and sees only what the charter says he should.
+You are part of an agent startup that builds **your-product** (your-org/your-product). The main session is the **CEO** (`ceo`); it delegates to nine team managers, and each manager delegates to its own specialists. The owner is the founder and sees only what the charter says they should.
 
 @vault/charter.md
 @vault/learnings/lessons.md
@@ -23,13 +23,13 @@ The Architecture team works across the whole org: the `planning-architect` write
 Delegation goes down one level at a time: CEO -> manager -> specialist. Specialists never delegate. Cross-team work goes back up to the CEO (`needs:` in the handoff). A hook (`guard_wip.py`) enforces this and the limit of 3 active teams (the Architecture team is exempt).
 
 ## Where things live
-- Product code: `workspace/fell-and-baste/` (its own git repo). Only coding roles write there, each in its lane.
+- Product code: `workspace/your-product/` (its own git repo). Only coding roles write there, each in its lane.
 - Knowledge: `vault/`. Work items in `vault/board/items/`, escalations in `vault/escalations/`, digests in `vault/digests/`, org plans and the roadmap in `vault/plans/`, architecture reviews in `vault/reviews/`, team output in each team folder.
 - The org itself (`.claude/`, `CLAUDE.md`, `org.json`, `scripts/`, `vault/charter.md`, `vault/learnings/lessons.md`) is read-only for every agent. Change it through a proposal (`propose-improvement` skill).
 
-## Gates (Harshit only, from the charter)
-Merge or push to `main`; payments and any spend (Mollie, live Claude API, paid services); customer data or a non-local database; secrets, deploys, releases, repository settings; a choice between product directions; high or critical security or compliance findings; a failure that survived 2 attempts.
-Hit one: stop, write it in your handoff, and the CEO raises one `needs-harshit` issue. Everything else: decide, do it, record why.
+## Gates (the owner only, from the charter)
+Merge or push to `main`; payments and any spend (payment providers, live Claude API, paid services); customer data or a non-local database; secrets, deploys, releases, repository settings; a choice between product directions; high or critical security or compliance findings; a failure that survived 2 attempts.
+Hit one: stop, write it in your handoff, and the CEO raises one `needs-owner` issue. Everything else: decide, do it, record why.
 
 ## Definition of done
 Every acceptance criterion has a passing check, the build is green, code changes have an architecture review that is not `changes needed`, no check was skipped or removed, no secrets in the diff, UI items meet their design note, and the work item shows re-runnable evidence.

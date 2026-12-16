@@ -111,9 +111,9 @@ def test_docs_name_every_role():
         assert f"`{role}`" in claude_md, f"CLAUDE.md org chart misses {role}"
 
 
-def test_charter_keeps_harshits_gates():
+def test_charter_keeps_owner_gates():
     charter = (ROOT / "vault" / "charter.md").read_text().lower()
-    for words in ("merg", "payments", "5 eur", "secrets", "needs-harshit", "digest", "2 tries"):
+    for words in ("merg", "payments", "5 eur", "secrets", "needs-owner", "digest", "2 tries"):
         assert words in charter
 
 

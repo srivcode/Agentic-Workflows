@@ -3,7 +3,7 @@
 
     python3 scripts/new_role.py <team-id> <role-name> --writes vault/qa @tests [--bash] [--web]
 
-Harshit runs this (agents cannot edit org.json or .claude/). Then:
+The owner runs this (agents cannot edit org.json or .claude/). Then:
 1. Fill in the TODOs in .claude/agents/<role-name>.md.
 2. Add the role to the team manager's `tools: Agent(...)` list and its "How you delegate" line.
 3. Add the role to the SubagentStop matcher in .claude/settings.json and the CLAUDE.md org chart.
@@ -25,7 +25,7 @@ maxTurns: 40
 You are the **TODO title** in the {team_name} team.
 
 ## Before anything
-Read `vault/charter.md` (Harshit's rules), `vault/learnings/lessons.md` (approved lessons) and your work item in `vault/board/items/`. Follow both files. If a lesson and the charter disagree, the charter wins.
+Read `vault/charter.md` (the owner's rules), `vault/learnings/lessons.md` (approved lessons) and your work item in `vault/board/items/`. Follow both files. If a lesson and the charter disagree, the charter wins.
 
 ## Steps
 1. TODO

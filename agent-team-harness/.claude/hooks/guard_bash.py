@@ -17,7 +17,7 @@ BLOCKED = [
     (r"\bgit\s+push\b.*(--force|-f\b)|\bgit\s+reset\s+--hard|\bgit\s+clean\s+-[a-z]*f", "History-rewriting or destructive git is blocked."),
     (r"\bgit\s+config\s+--global", "Global git config is outside the sandbox."),
     (r"\b(printenv|env)\s*($|\|)|\bset\s*$", "Dumping environment variables can leak secrets."),
-    (r"(>|\btee\b|\bsed\s+-i|\bmv\b|\bcp\b|\brm\b).*(\.claude/|CLAUDE\.md|scripts/|lessons\.md)", "The harness files are read-only for agents. Write a proposal in vault/proposals/."),
+    (r"(>|\btee\b|\bsed\s+-i|\bmv\b|\bcp\b|\brm\b).*(\.claude/|CLAUDE\.md|scripts/|tools/archway|lessons\.md)", "The harness files are read-only for agents. Write a proposal in vault/proposals/."),
     (r"\bchmod\s+(-R\s+)?777", "World-writable permissions are blocked."),
     (r"\b(docker|podman)\b.*(--privileged|-v\s*/:)", "Privileged containers are blocked."),
 ]

@@ -1,7 +1,7 @@
 ---
 id: WI-NNN
 title: Short title in the issue's words
-issue:          # GitHub issue number on srivcode/fell-and-baste
+issue:          # GitHub issue number on your-org/your-product
 team:           # infra | engineering | analysis | research | qa | design | security | audit
 status: ready   # ready | in-progress | parked | blocked | review | done
 attempt: 1

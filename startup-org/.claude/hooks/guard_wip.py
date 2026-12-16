@@ -10,7 +10,7 @@
    work item in vault/board/items/ has `team: <id>` and `status: in-progress`.
    Starting a new team past the limit is refused; finish or park an item first.
    Teams in `limits.exempt_from_limit` (the Architecture team: short plans and
-   reviews that gate every PR) neither count nor wait, by Harshit's decision
+   reviews that gate every PR) neither count nor wait, by the owner's decision
    of 2026-12-13.
 """
 from _common import VAULT, deny, front_matter, load_org, read_event, roles

@@ -9,7 +9,7 @@ Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Overview and diagrams: [
 ## Install (macOS, Linux, or WSL2 on Windows)
 
 ```bash
-git clone https://github.com/srivcode/Agentic-Workflows.git
+git clone https://github.com/<your-org>/Agentic-Workflows.git
 cd Agentic-Workflows/agent-team-harness
 ./scripts/install.sh ~/agent-teams/my-team     # copies the harness into its own sandbox folder
 cd ~/agent-teams/my-team

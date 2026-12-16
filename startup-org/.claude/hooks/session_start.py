@@ -30,10 +30,10 @@ def main() -> None:
           f" MISSING. Clone it first: git clone https://github.com/{org['product']['repo']} {org['product']['dir']}"),
         f"- Board: {', '.join(f'{k}: {v}' for k, v in sorted(by_status.items())) or 'empty'}",
         f"- Active teams: {len(active)}/{org['limits']['max_active_teams']} ({', '.join(sorted(active)) or 'none'})",
-        f"- Open escalations for Harshit: {len(esc)}" + (f" ({', '.join(esc)})" if esc else ""),
+        f"- Open escalations for the owner: {len(esc)}" + (f" ({', '.join(esc)})" if esc else ""),
         f"- Today's digest: {'written' if (VAULT / 'digests' / f'{today()}.md').exists() else 'not yet (run the digest skill before you stop)'}",
         f"- Learning inbox: {inbox_n} entries" + (" (run the retro skill soon)" if inbox_n >= 10 else ""),
-        f"- Proposals waiting for Harshit: {len(proposals)}" + (f" ({', '.join(proposals)})" if proposals else ""),
+        f"- Proposals waiting for the owner: {len(proposals)}" + (f" ({', '.join(proposals)})" if proposals else ""),
         "- Start with the triage skill to pick up new GitHub issues, then the run-org skill.",
     ]
     add_context("\n".join(lines), "SessionStart")

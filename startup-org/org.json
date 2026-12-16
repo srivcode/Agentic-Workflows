@@ -1,14 +1,14 @@
 {
   "$comment": "Single source of truth for the org chart. Hooks, tests and evals read this file. Agents cannot edit it (change it through a proposal).",
   "product": {
-    "name": "fell-and-baste",
-    "repo": "srivcode/fell-and-baste",
-    "dir": "workspace/fell-and-baste",
+    "name": "your-product",
+    "repo": "your-org/your-product",
+    "dir": "workspace/your-product",
     "default_branch": "main"
   },
   "owner": {
-    "github": "srivcode",
-    "escalation_label": "needs-harshit",
+    "github": "your-github-user",
+    "escalation_label": "needs-owner",
     "digest_label": "digest"
   },
   "limits": {
@@ -219,7 +219,7 @@
     }
   },
   "lane_tokens": {
-    "@product": "the product checkout, workspace/fell-and-baste/",
+    "@product": "the product checkout, workspace/your-product/",
     "@frontend": "frontend folders inside workspace/ (web, frontend, ui, static, templates)",
     "@tests": "test folders inside workspace/ (test, tests, e2e, testdata)"
   }

@@ -1,6 +1,6 @@
 ---
 name: propose-improvement
-description: Write a proposal to change the org itself (an agent prompt, skill, hook, permission, org.json or CLAUDE.md). Agents cannot edit these files; Harshit reviews and applies proposals. Use from the retro, or whenever a role hits the same org limit twice.
+description: Write a proposal to change the org itself (an agent prompt, skill, hook, permission, org.json or CLAUDE.md). Agents cannot edit these files; the owner reviews and applies proposals. Use from the retro, or whenever a role hits the same org limit twice.
 ---
 # Propose a change to the org
 
@@ -30,4 +30,4 @@ or the gates in vault/charter.md without saying so in the first line of Risk.
 ```
 
 3. Tell the CEO; it lists open proposals in the next digest.
-4. Harshit applies it with `python scripts/apply_proposal.py NNN` (shows the diff, asks y/n, applies it, sets `status: applied`), or rejects it by setting `status: rejected` with a reason. Rejected proposals are a lesson too.
+4. The owner applies it with `python scripts/apply_proposal.py NNN` (shows the diff, asks y/n, applies it, sets `status: applied`), or rejects it by setting `status: rejected` with a reason. Rejected proposals are a lesson too.

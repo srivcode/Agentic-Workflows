@@ -8,7 +8,7 @@ Members end with:            Managers end with the same block plus `escalate:`.
     status: done                 status: done | in-progress | blocked | escalate
     next: eng-manager            next: ceo
     evidence: ./test.sh 68 ok    evidence: ...
-                                 escalate: none | <one line for Harshit>
+                                 escalate: none | <one line for the owner>
 
 A missing block sends the agent back once. A blocked or escalated handoff must
 say what is needed (question: or escalate:).
@@ -40,7 +40,7 @@ def main() -> None:
         print("A blocked handoff needs a 'question:' line saying what you need and from whom.", file=sys.stderr)
         sys.exit(2)
     if re.search(r"status:\s*escalate", block) and re.search(r"escalate:\s*(none)?\s*$", block, re.M):
-        print("status: escalate needs an 'escalate:' line with the one-line decision Harshit must make.", file=sys.stderr)
+        print("status: escalate needs an 'escalate:' line with the one-line decision the owner must make.", file=sys.stderr)
         sys.exit(2)
 
 

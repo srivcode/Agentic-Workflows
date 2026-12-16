@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """PreToolUse guard for Bash: sandbox walls plus the org's gates.
 
-Gates that only Harshit opens (see CLAUDE.md and vault/charter.md):
+Gates that only the owner opens (see CLAUDE.md and vault/charter.md):
 - merging, or pushing to the default branch,
-- anything that can spend money or move money: live Claude API calls, Mollie,
+- anything that can spend money or move money: live Claude API calls, payment providers,
 - secrets, releases, deploys and repository settings,
 - databases other than a local one (customer data).
 The agent is told to raise an escalation instead. Branches, commits, pushes of
@@ -14,7 +14,7 @@ import shlex
 
 from _common import PROJECT_DIR, deny, load_org, read_event, resolve
 
-ESCALATE = " This needs Harshit: write an escalation in vault/escalations/ (the CEO raises it) instead."
+ESCALATE = " This needs the owner: write an escalation in vault/escalations/ (the CEO raises it) instead."
 
 BLOCKED = [
     (r"\bsudo\b|\bsu\s", "Privilege escalation is never allowed."),
@@ -24,7 +24,7 @@ BLOCKED = [
     (r"\bgit\s+push\b.*(--force|-f\b|--delete|\s:\S)|\bgit\s+reset\s+--hard|\bgit\s+clean\s+-[a-z]*f", "History-rewriting or destructive git is blocked."),
     (r"\bgit\s+config\s+--global", "Global git config is outside the sandbox."),
     (r"\b(printenv|env)\s*($|\|)|\bset\s*$", "Dumping environment variables can leak secrets."),
-    (r"(>|\btee\b|\bsed\s+-i|\bmv\b|\bcp\b|\brm\b).*(\.claude/|CLAUDE\.md|scripts/|lessons\.md|org\.json|charter\.md)",
+    (r"(>|\btee\b|\bsed\s+-i|\bmv\b|\bcp\b|\brm\b).*(\.claude/|CLAUDE\.md|scripts/|tools/archway|lessons\.md|org\.json|charter\.md)",
      "The org's own files are read-only for agents. Write a proposal in vault/proposals/."),
     (r"\bchmod\s+(-R\s+)?777", "World-writable permissions are blocked."),
     (r"\b(docker|podman)\b.*(--privileged|-v\s*/:)", "Privileged containers are blocked."),
@@ -32,19 +32,23 @@ BLOCKED = [
 
 GATES = [
     # merge gate
-    (r"\bgh\s+pr\s+(merge|review\s+.*--approve)", "Merging or approving a pull request is Harshit's call."),
-    (r"\bgit\s+push\b.*(\s|:)(main|master)(\s|$)", "Pushing to the default branch is Harshit's call. Push a feature branch and open a PR."),
+    (r"\bgh\s+pr\s+(merge|review\s+.*--approve)", "Merging or approving a pull request is the owner's call."),
+    (r"\bgit\s+push\b.*(\s|:)(main|master)(\s|$)", "Pushing to the default branch is the owner's call. Push a feature branch and open a PR."),
     (r"\bgit\s+push(\s+-u)?(\s+origin)?\s*($|&&|;|\|)", "Name the feature branch explicitly: git push -u origin feat/WI-NNN-short-name."),
     # spend and payments gate
     (r"\b(ANTHROPIC_API_KEY|CLAUDE_API_KEY)\s*=|api\.anthropic\.com", "Live Claude API calls cost money."),
-    (r"\bMOLLIE_API_KEY\s*=|\bPAYMENTS\s*=\s*mollie|api\.mollie\.com", "Real payments are Harshit's call."),
+    # payment providers: their secret keys and APIs (add yours if it is not listed)
+    (r"\b(MOLLIE|STRIPE|ADYEN|PAYPAL|BRAINTREE|SQUARE|RAZORPAY|CHECKOUT)_(API_|SECRET_|PRIVATE_)?(KEY|TOKEN|SECRET)\s*=|"
+     r"\bPAYMENTS\s*=\s*(mollie|stripe|adyen|paypal)|"
+     r"api\.(mollie|stripe|adyen|paypal|braintreegateway|squareup|razorpay|checkout)\.com",
+     "Real payments are the owner's call."),
     # secrets, releases, deploys, settings
     (r"\bgh\s+(secret|variable|release|repo|auth|ssh-key|gpg-key|codespace|workflow\s+(run|enable|disable)|run\s+(rerun|cancel))\b",
-     "Secrets, releases, workflows and repository settings are Harshit's call."),
+     "Secrets, releases, workflows and repository settings are the owner's call."),
     (r"\bgh\s+api\b", "Raw GitHub API calls are blocked; use gh issue / gh pr / gh label."),
     (r"\b(docker|podman)\s+(push|login)\b|\b(kubectl|helm|terraform\s+apply|flyctl|fly\s+deploy|vercel|heroku|aws|gcloud|az)\b",
-     "Deploys and cloud accounts are Harshit's call."),
-    (r"DATABASE_URL\s*=\s*(?!\S*(localhost|127\.0\.0\.1|//db[:/]))", "Only a local database may be used; real customer data is Harshit's call."),
+     "Deploys and cloud accounts are the owner's call."),
+    (r"DATABASE_URL\s*=\s*(?!\S*(localhost|127\.0\.0\.1|//db[:/]))", "Only a local database may be used; real customer data is the owner's call."),
 ]
 
 GH_ALLOWED = r"\bgh\s+(issue|pr|label|search|browse\s+--no-browser)\b"

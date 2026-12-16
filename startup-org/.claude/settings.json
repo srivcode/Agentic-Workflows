@@ -12,6 +12,8 @@
     "allow": [
       "Read(./workspace/**)",
       "Read(./vault/**)",
+      "Read(./tools/**)",
+      "Bash(python3 tools/archway/scripts/*)",
       "Edit(./workspace/**)",
       "Edit(./vault/**)",
       "Bash(git status *)",
@@ -94,6 +96,9 @@
       "Bash(docker login *)",
       "WebFetch(domain:api.anthropic.com)",
       "WebFetch(domain:api.mollie.com)",
+      "WebFetch(domain:api.stripe.com)",
+      "WebFetch(domain:api.adyen.com)",
+      "WebFetch(domain:api-m.paypal.com)",
       "Read(~/.config/gh/**)"
     ]
   },
